@@ -1,0 +1,184 @@
+{
+  "app": {
+    "name": "ForestStep",
+    "title": "ForestStep - Tree Management System"
+  },
+  "nav": {
+    "home": "Home",
+    "trees": "Trees",
+    "species": "Species",
+    "users": "Users",
+    "roles": "Roles",
+    "logout": "Logout"
+  },
+  "login": {
+    "welcome": "Welcome to ForestStep",
+    "subtitle": "Track, manage, and nurture every tree in your forest with care.",
+    "signInTitle": "Sign in to your account",
+    "username": "Username",
+    "password": "Password",
+    "signIn": "Sign In",
+    "defaultCredentials": "Default admin: admin / admin123"
+  },
+  "common": {
+    "search": "Search",
+    "new": "New",
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "save": "Save",
+    "create": "Create",
+    "update": "Update",
+    "confirm": "Confirm",
+    "close": "Close",
+    "back": "Back",
+    "loading": "Loading...",
+    "noData": "No data found",
+    "actions": "Actions",
+    "active": "Active",
+    "inactive": "Inactive",
+    "yes": "Yes",
+    "no": "No",
+    "required": "Required",
+    "optional": "Optional"
+  },
+  "dashboard": {
+    "welcome": "Welcome back, {name}!",
+    "welcomeBack": "Welcome back",
+    "description": "Here's what's happening in your forest today.",
+    "stats": {
+      "totalTrees": "Total Trees",
+      "species": "Species",
+      "users": "Users",
+      "healthyTrees": "Healthy Trees"
+    },
+    "recentTrees": "Recent Trees",
+    "viewAll": "View All",
+    "healthOverview": "Tree Health Overview",
+    "version": "Version",
+    "environment": "Environment",
+    "status": "Status",
+    "operational": "Operational",
+    "quickInfo": "Quick Info"
+  },
+  "usersPage": {
+    "title": "Users",
+    "subtitle": "Manage system users and their roles",
+    "newUser": "New User",
+    "editUser": "Edit User",
+    "username": "Username",
+    "email": "Email",
+    "fullName": "Full Name",
+    "phone": "Phone",
+    "roles": "Roles",
+    "active": "Active",
+    "deleteUser": "Delete User",
+    "deleteConfirm": "Are you sure you want to delete {name}? This action cannot be undone.",
+    "searchPlaceholder": "Search by username, email or name...",
+    "form": {
+      "createTitle": "New User",
+      "createSubtitle": "Create a new system user",
+      "editTitle": "Edit User",
+      "editSubtitle": "Update user details",
+      "password": "Password",
+      "address": "Address",
+      "selectRoles": "Select roles",
+      "activeAccount": "Active Account"
+    }
+  },
+  "rolesPage": {
+    "title": "Roles",
+    "subtitle": "Manage user roles and permissions",
+    "newRole": "New Role",
+    "editRole": "Edit Role",
+    "name": "Name",
+    "description": "Description",
+    "deleteRole": "Delete Role",
+    "deleteConfirm": "Are you sure you want to delete {name}? This action cannot be undone.",
+    "searchPlaceholder": "Search by role name...",
+    "form": {
+      "createTitle": "New Role",
+      "createSubtitle": "Create a new user role",
+      "editTitle": "Edit Role",
+      "editSubtitle": "Update role details",
+      "roleName": "Role Name"
+    }
+  },
+  "speciesPage": {
+    "title": "Species",
+    "subtitle": "Manage tree species catalog",
+    "newSpecies": "New Species",
+    "editSpecies": "Edit Species",
+    "scientificName": "Scientific Name",
+    "commonName": "Common Name",
+    "myanmarName": "Myanmar Name",
+    "nativeRegion": "Native Region",
+    "maxHeight": "Max Height (m)",
+    "lifespan": "Lifespan (yr)",
+    "deleteSpecies": "Delete Species",
+    "deleteConfirm": "Are you sure you want to delete {name}? This action cannot be undone.",
+    "searchPlaceholder": "Search by scientific or common name...",
+    "form": {
+      "createTitle": "New Species",
+      "createSubtitle": "Add a new tree species",
+      "editTitle": "Edit Species",
+      "editSubtitle": "Update species details",
+      "description": "Description"
+    }
+  },
+  "treesPage": {
+    "title": "Trees",
+    "subtitle": "Manage registered trees",
+    "newTree": "New Tree",
+    "editTree": "Edit Tree",
+    "regNo": "Reg. No",
+    "species": "Species",
+    "owner": "Owner",
+    "status": "Status",
+    "health": "Health",
+    "height": "Height (m)",
+    "deleteTree": "Delete Tree",
+    "deleteConfirm": "Are you sure you want to delete tree {name}? This action cannot be undone.",
+    "searchPlaceholder": "Search by registration number, species or owner...",
+    "images": "Images",
+    "age": "Age",
+    "form": {
+      "createTitle": "New Tree",
+      "createSubtitle": "Register a new tree",
+      "editTitle": "Edit Tree",
+      "editSubtitle": "Update tree details",
+      "selectSpecies": "Select species",
+      "selectOwner": "Select owner",
+      "plantedDate": "Planted Date",
+      "location": "Location",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "notes": "Notes",
+      "notesPlaceholder": "Additional observations...",
+      "treeImages": "Tree Images",
+      "uploadOnCreate": "Will upload on create",
+      "clickToUpload": "Click to upload images",
+      "uploadHint": "JPEG, PNG, GIF, WebP — max 5MB each",
+      "uploadNImages": "Upload {n} image(s)"
+    },
+    "statuses": {
+      "planted": "Planted",
+      "growing": "Growing",
+      "mature": "Mature",
+      "needsCare": "Needs Care",
+      "removed": "Removed"
+    },
+    "healthStatuses": {
+      "excellent": "Excellent",
+      "good": "Good",
+      "fair": "Fair",
+      "poor": "Poor",
+      "critical": "Critical"
+    }
+  },
+  "language": {
+    "en": "English",
+    "my": "Myanmar",
+    "switch": "Language"
+  }
+}
