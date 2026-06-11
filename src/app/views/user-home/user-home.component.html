@@ -1,0 +1,240 @@
+<div class="user-home">
+  <!-- ===== Welcome Card ===== -->
+  <mat-card class="dash-card welcome-card">
+    <mat-card-content class="welcome-content">
+      <div class="welcome-leaves" aria-hidden="true">
+        <mat-icon class="welcome-leaf">eco</mat-icon>
+        <mat-icon class="welcome-leaf">park</mat-icon>
+        <mat-icon class="welcome-leaf">forest</mat-icon>
+        <mat-icon class="welcome-leaf">spa</mat-icon>
+        <mat-icon class="welcome-leaf">local_florist</mat-icon>
+      </div>
+      <div class="welcome-inner">
+        <div class="welcome-text">
+          <p class="welcome-greeting">{{ 'userHome.welcome' | translate: { name: displayName } }}</p>
+          <h1 class="welcome-title">{{ 'userHome.subtitle' | translate }}</h1>
+          <p class="welcome-date">{{ currentDate }}</p>
+        </div>
+        <div class="welcome-avatar">
+          <mat-icon>account_circle</mat-icon>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- ===== Quick Actions ===== -->
+  <div class="actions-bar">
+    <button mat-raised-button color="primary" (click)="goToAllTrees()">
+      <mat-icon>format_list_bulleted</mat-icon>
+      {{ 'userHome.viewAll' | translate }}
+    </button>
+  </div>
+
+  <!-- ===== Stats Cards ===== -->
+  <div class="stats-row">
+    <mat-card class="stat-card" style="--stat-accent: #2E7D32;">
+      <mat-card-content class="stat-content">
+        <div class="stat-ring">
+          <svg viewBox="0 0 64 64">
+            <circle class="stat-ring-bg" cx="32" cy="32" r="27" />
+            <circle class="stat-ring-fill" cx="32" cy="32" r="27"
+              [attr.stroke-dasharray]="ringCircumference"
+              [attr.stroke-dashoffset]="ringOffset(stats.total, maxRingValue)" />
+          </svg>
+          <div class="stat-ring-icon"><mat-icon>park</mat-icon></div>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ stats.total }}</div>
+          <div class="stat-label">{{ 'userHome.stats.myTrees' | translate }}</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card" style="--stat-accent: #16a34a;">
+      <mat-card-content class="stat-content">
+        <div class="stat-ring">
+          <svg viewBox="0 0 64 64">
+            <circle class="stat-ring-bg" cx="32" cy="32" r="27" />
+            <circle class="stat-ring-fill" cx="32" cy="32" r="27"
+              [attr.stroke-dasharray]="ringCircumference"
+              [attr.stroke-dashoffset]="ringOffset(stats.healthy, maxRingValue)" />
+          </svg>
+          <div class="stat-ring-icon"><mat-icon>favorite</mat-icon></div>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ stats.healthy }}</div>
+          <div class="stat-label">{{ 'userHome.stats.healthy' | translate }}</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card" style="--stat-accent: #F59E0B;">
+      <mat-card-content class="stat-content">
+        <div class="stat-ring">
+          <svg viewBox="0 0 64 64">
+            <circle class="stat-ring-bg" cx="32" cy="32" r="27" />
+            <circle class="stat-ring-fill" cx="32" cy="32" r="27"
+              [attr.stroke-dasharray]="ringCircumference"
+              [attr.stroke-dashoffset]="ringOffset(stats.needsCare, maxRingValue)" />
+          </svg>
+          <div class="stat-ring-icon"><mat-icon>healing</mat-icon></div>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ stats.needsCare }}</div>
+          <div class="stat-label">{{ 'userHome.stats.needsCare' | translate }}</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card" style="--stat-accent: #0288d1;">
+      <mat-card-content class="stat-content">
+        <div class="stat-ring">
+          <svg viewBox="0 0 64 64">
+            <circle class="stat-ring-bg" cx="32" cy="32" r="27" />
+            <circle class="stat-ring-fill" cx="32" cy="32" r="27"
+              [attr.stroke-dasharray]="ringCircumference"
+              [attr.stroke-dashoffset]="ringOffset(uniqueSpeciesCount, maxRingValue)" />
+          </svg>
+          <div class="stat-ring-icon"><mat-icon>category</mat-icon></div>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ uniqueSpeciesCount }}</div>
+          <div class="stat-label">{{ 'userHome.stats.species' | translate }}</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- ===== Health + Activity Cards ===== -->
+  <div class="two-col-row">
+    <mat-card class="dash-card health-card">
+      <mat-card-header>
+        <mat-icon mat-card-avatar>monitor_heart</mat-icon>
+        <mat-card-title>{{ 'userHome.healthBreakdown' | translate }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div *ngIf="stats.total === 0" class="empty">
+          <mat-icon>monitor_heart</mat-icon>
+          <p>{{ 'userHome.noTreesYet' | translate }}</p>
+        </div>
+
+        <div *ngIf="stats.total > 0" class="health-bars">
+          <div class="health-item" *ngFor="let h of healthBreakdown">
+            <span class="health-label" [style.color]="h.color">{{ h.label }}</span>
+            <div class="health-track">
+              <div class="health-fill" [style.width.%]="h.percent" [style.background]="h.color"></div>
+            </div>
+            <span class="health-count">{{ h.count }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="dash-card activity-card">
+      <mat-card-header>
+        <mat-icon mat-card-avatar>update</mat-icon>
+        <mat-card-title>{{ 'userHome.activity' | translate }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div *ngIf="!loading && activity.length === 0" class="empty">
+          <mat-icon>history</mat-icon>
+          <p>{{ 'userHome.noActivity' | translate }}</p>
+        </div>
+
+        <ol *ngIf="!loading && activity.length > 0" class="timeline">
+          <li
+            *ngFor="let ev of activity; trackBy: trackByDate"
+            class="timeline-item"
+            (click)="goToTree(ev.treeId)"
+          >
+            <span class="timeline-dot" [class.dot-register]="ev.icon === 'register'" [class.dot-update]="ev.icon === 'update'">
+              <mat-icon *ngIf="ev.icon === 'register'">add_circle</mat-icon>
+              <mat-icon *ngIf="ev.icon === 'update'">edit</mat-icon>
+            </span>
+            <div class="timeline-content">
+              <p class="timeline-label">{{ formatLabel(ev) }}</p>
+              <p class="timeline-date">{{ formatDate(ev.date) }}</p>
+            </div>
+          </li>
+        </ol>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- ===== My Forest Card ===== -->
+  <mat-card class="dash-card forest-card">
+    <mat-card-header>
+      <mat-icon mat-card-avatar>forest</mat-icon>
+      <mat-card-title>{{ 'userHome.latestTrees' | translate }}</mat-card-title>
+      <span class="spacer"></span>
+      <button mat-button color="primary" (click)="goToAllTrees()">
+        {{ 'userHome.viewAll' | translate }}
+        <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+      </button>
+    </mat-card-header>
+    <mat-card-content>
+      <div *ngIf="loading" class="loading">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+
+      <div *ngIf="!loading && latestTrees.length === 0" class="empty">
+        <mat-icon>forest</mat-icon>
+        <p>{{ 'myTrees.empty' | translate }}</p>
+      </div>
+
+      <div *ngIf="!loading && latestTrees.length > 0" class="forest-grid">
+        <button
+          *ngFor="let tree of latestTrees; trackBy: trackById"
+          class="tree-card"
+          (click)="goToTree(tree.id)"
+        >
+          <div class="tree-photo" (click)="openLightbox(tree, $event)">
+            <img
+              *ngIf="primaryImage(tree) as img"
+              [src]="resolveImageUrl(img)"
+              [alt]="tree.speciesName"
+              loading="lazy"
+            />
+            <div *ngIf="!primaryImage(tree)" class="tree-placeholder">
+              <mat-icon>park</mat-icon>
+            </div>
+            <div class="photo-zoom" *ngIf="primaryImage(tree)">
+              <mat-icon>zoom_in</mat-icon>
+            </div>
+            <span
+              class="tree-health-badge"
+              [style.background]="healthColor(tree.healthStatus)"
+            >
+              {{ ('treesPage.healthStatuses.' + (tree.healthStatus | lowercase)) | translate }}
+            </span>
+          </div>
+          <div class="tree-meta">
+            <h3 class="tree-species">
+              {{ tree.speciesName || tree.treeSpecies?.commonName || ('myTrees.unknownSpecies' | translate) }}
+            </h3>
+            <div class="tree-details">
+              <p class="tree-reg">#{{ tree.registrationNumber }}</p>
+              <span class="tree-age">{{ treeAge(tree) }}</span>
+            </div>
+          </div>
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- ===== Species Diversity Card ===== -->
+  <mat-card class="dash-card species-card" *ngIf="uniqueSpecies.length > 0">
+    <mat-card-header>
+      <mat-icon mat-card-avatar>emoji_nature</mat-icon>
+      <mat-card-title>{{ 'userHome.speciesDiversity' | translate }}</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="species-chips">
+        <div class="species-chip" *ngFor="let s of uniqueSpecies">
+          <div class="species-chip-avatar">{{ s.charAt(0) }}</div>
+          <span>{{ s }}</span>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

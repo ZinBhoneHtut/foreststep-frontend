@@ -1,0 +1,93 @@
+<mat-card class="form-card">
+  <mat-card-header>
+    <mat-card-title>{{ isEdit ? ('usersPage.editUser' | translate) : ('usersPage.newUser' | translate) }}</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="form-grid">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ 'usersPage.username' | translate }}</mat-label>
+          <input matInput formControlName="username" />
+          <mat-error *ngIf="form.get('username')?.hasError('server')">
+            {{ form.get('username')?.getError('server') }}
+          </mat-error>
+          <mat-error *ngIf="form.get('username')?.hasError('required')">
+            {{ 'common.required' | translate }}
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ 'usersPage.fullName' | translate }}</mat-label>
+          <input matInput formControlName="fullName" />
+          <mat-error *ngIf="form.get('fullName')?.hasError('server')">
+            {{ form.get('fullName')?.getError('server') }}
+          </mat-error>
+          <mat-error *ngIf="form.get('fullName')?.hasError('required')">
+            {{ 'common.required' | translate }}
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ 'usersPage.email' | translate }}</mat-label>
+          <input matInput type="email" formControlName="email" />
+          <mat-error *ngIf="form.get('email')?.hasError('server')">
+            {{ form.get('email')?.getError('server') }}
+          </mat-error>
+          <mat-error *ngIf="form.get('email')?.hasError('required')">
+            {{ 'common.required' | translate }}
+          </mat-error>
+          <mat-error *ngIf="form.get('email')?.hasError('email')">
+            {{ 'signup.emailInvalid' | translate }}
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ 'usersPage.phone' | translate }}</mat-label>
+          <input matInput formControlName="phone" />
+          <mat-error *ngIf="form.get('phone')?.hasError('server')">
+            {{ form.get('phone')?.getError('server') }}
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ 'usersPage.password' | translate }}</mat-label>
+          <input matInput type="password" formControlName="password" />
+          <mat-hint *ngIf="isEdit">Leave blank to keep current</mat-hint>
+          <mat-error *ngIf="form.get('password')?.hasError('server')">
+            {{ form.get('password')?.getError('server') }}
+          </mat-error>
+          <mat-error *ngIf="form.get('password')?.hasError('required')">
+            {{ 'common.required' | translate }}
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ 'usersPage.roles' | translate }}</mat-label>
+          <mat-select formControlName="roles" multiple>
+            <mat-option *ngFor="let r of roleOptions" [value]="r">{{ r }}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="form.get('roles')?.hasError('server')">
+            {{ form.get('roles')?.getError('server') }}
+          </mat-error>
+        </mat-form-field>
+
+        <div class="span-2">
+          <mat-checkbox formControlName="active">{{ 'usersPage.active' | translate }}</mat-checkbox>
+          <mat-error class="checkbox-error" *ngIf="form.get('active')?.hasError('server')">
+            {{ form.get('active')?.getError('server') }}
+          </mat-error>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button mat-stroked-button type="button" (click)="router.navigate(['/app/users'])">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="saving">
+          <mat-spinner diameter="18" *ngIf="saving"></mat-spinner>
+          <span *ngIf="!saving">{{ 'common.save' | translate }}</span>
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

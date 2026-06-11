@@ -1,0 +1,6 @@
+.list-card { border-radius: 12px; }
+.list-header { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.search-field { width: 100%; max-width: 320px; }
+.spacer { flex: 1 1 auto; }
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.data-table { width: 100%; min-width: 560px; }

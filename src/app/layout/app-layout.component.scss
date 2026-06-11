@@ -1,0 +1,33 @@
+@use './user-panel';
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-left: 260px;
+  transition: margin-left 0.25s ease;
+}
+
+.layout.sidebar-collapsed .main {
+  margin-left: 72px;
+}
+
+.content {
+  flex: 1;
+  padding: 24px;
+  background: #f8fafc;
+  overflow-y: auto;
+}
+
+@media (max-width: 959px) {
+  .main,
+  .layout.sidebar-collapsed .main {
+    margin-left: 0;
+  }
+}

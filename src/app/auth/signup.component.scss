@@ -1,0 +1,145 @@
+.signup-wrapper {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 64px 24px 48px;
+  position: relative;
+}
+
+.signup-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 540px;
+  padding: 36px 36px 32px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.32),
+    0 4px 16px rgba(0, 0, 0, 0.18),
+    0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+}
+
+.signup-header {
+  justify-content: center;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.signup-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #064e3b;
+  letter-spacing: -0.01em;
+}
+
+.signup-subtitle {
+  text-align: center;
+  color: #6b7280;
+  font-size: 0.95rem;
+  margin-top: 4px;
+}
+
+.signup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.signup-btn {
+  height: 50px;
+  font-weight: 600;
+  margin-top: 12px;
+  text-transform: none;
+  font-size: 1rem;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+}
+
+.error-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin: 12px 0;
+  font-size: 0.9rem;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: 20px 0;
+  color: #9ca3af;
+  font-size: 0.85rem;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  &::before {
+    margin-right: 12px;
+  }
+
+  &::after {
+    margin-left: 12px;
+  }
+}
+
+.google-btn-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.footer-text {
+  text-align: center;
+  margin: 16px 0 4px;
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.signin-link {
+  color: #064e3b;
+  font-weight: 600;
+  text-decoration: none;
+  margin-left: 4px;
+}
+
+.signin-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 599px) {
+  .signup-wrapper {
+    padding: 48px 16px 32px;
+  }
+
+  .signup-card {
+    padding: 28px 24px 24px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

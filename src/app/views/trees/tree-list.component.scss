@@ -1,0 +1,82 @@
+.list-card {
+  border-radius: 12px;
+}
+.list-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.search-field {
+  width: 100%;
+  max-width: 320px;
+}
+.spacer {
+  flex: 1 1 auto;
+}
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.data-table {
+  width: 100%;
+  min-width: 640px;
+}
+.row-img {
+  margin-top: 5px;
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.row-img-placeholder {
+  margin-top: 5px;
+  margin-bottom: 5px;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3f4f6;
+  border-radius: 8px;
+  color: #9ca3af;
+}
+.health-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.health-badge.excellent {
+  background: #dcfce7;
+  color: #166534;
+}
+.health-badge.good {
+  background: #d1fae5;
+  color: #065f46;
+}
+.health-badge.fair {
+  background: #e0f2fe;
+  color: #075985;
+}
+.health-badge.poor {
+  background: #fef3c7;
+  color: #92400e;
+}
+.health-badge.critical {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.clickable-row {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.clickable-row:hover {
+  background: #f0fdf4;
+}
+

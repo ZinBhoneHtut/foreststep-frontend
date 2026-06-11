@@ -1,0 +1,142 @@
+<mat-card class="form-card">
+  <mat-card-header>
+    <mat-card-title>{{ isEdit ? ('treesPage.editTree' | translate) : ('treesPage.newTree' | translate) }}</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="form-grid">
+        <!-- Registration number (edit only, read-only) -->
+        <mat-form-field *ngIf="isEdit" appearance="outline" class="w-full">
+          <mat-label>{{ 'treesPage.registrationNumber' | translate }}</mat-label>
+          <input matInput [value]="treeData?.registrationNumber" disabled />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ 'treesPage.speciesName' | translate }}</mat-label>
+          <mat-select formControlName="speciesId">
+            <mat-option *ngFor="let s of speciesList" [value]="s.id">{{ s.name }}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="form.get('speciesId')?.hasError('required')">Required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ 'treesPage.owner' | translate }}</mat-label>
+          <mat-select formControlName="ownerId">
+            <mat-option *ngFor="let o of ownerList" [value]="o.id">{{ o.fullName || o.username }}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="form.get('ownerId')?.hasError('required')">Required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ 'treesPage.latitude' | translate }}</mat-label>
+          <input matInput type="number" formControlName="latitude" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ 'treesPage.longitude' | translate }}</mat-label>
+          <input matInput type="number" formControlName="longitude" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ 'treesPage.plantedDate' | translate }}</mat-label>
+          <input matInput [matDatepicker]="picker" formControlName="plantedDate" />
+          <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+          <mat-error *ngIf="form.get('plantedDate')?.hasError('required')">Required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ 'treesPage.status' | translate }}</mat-label>
+          <mat-select formControlName="status">
+            <mat-option value="PLANTED">{{ 'treesPage.statuses.planted' | translate }}</mat-option>
+            <mat-option value="GROWING">{{ 'treesPage.statuses.growing' | translate }}</mat-option>
+            <mat-option value="MATURE">{{ 'treesPage.statuses.mature' | translate }}</mat-option>
+            <mat-option value="NEEDS_CARE">{{ 'treesPage.statuses.needsCare' | translate }}</mat-option>
+            <mat-option value="REMOVED">{{ 'treesPage.statuses.removed' | translate }}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="form.get('status')?.hasError('required')">Required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ 'treesPage.healthStatus' | translate }}</mat-label>
+          <mat-select formControlName="healthStatus">
+            <mat-option value="EXCELLENT">{{ 'healthStatus.excellent' | translate }}</mat-option>
+            <mat-option value="GOOD">{{ 'healthStatus.good' | translate }}</mat-option>
+            <mat-option value="FAIR">{{ 'healthStatus.fair' | translate }}</mat-option>
+            <mat-option value="POOR">{{ 'healthStatus.poor' | translate }}</mat-option>
+            <mat-option value="CRITICAL">{{ 'healthStatus.critical' | translate }}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="form.get('healthStatus')?.hasError('required')">Required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full span-2">
+          <mat-label>{{ 'treesPage.description' | translate }}</mat-label>
+          <textarea matInput rows="3" formControlName="description"></textarea>
+        </mat-form-field>
+
+        <!-- Images section -->
+        <div class="image-upload span-2">
+          <label class="upload-label">{{ 'treesPage.images' | translate }}</label>
+
+          <input #fileInput type="file" accept="image/*" multiple (change)="onFileSelected($event)" hidden />
+
+          <!-- Image grid: existing + new -->
+          <div class="preview-grid" *ngIf="hasAnyImages">
+            <!-- Existing server images -->
+            <div class="preview-item" *ngFor="let img of existingImages">
+              <img [src]="img.url" alt="Tree image" />
+              <button
+                type="button"
+                class="remove-btn"
+                (click)="removeExistingImage(img.id)"
+                mat-icon-button
+                color="warn"
+                [attr.aria-label]="'Remove image'">
+                <mat-icon>close</mat-icon>
+              </button>
+              <span class="img-badge existing">Saved</span>
+            </div>
+
+            <!-- New file previews -->
+            <div class="preview-item" *ngFor="let f of newFiles; let i = index">
+              <img [src]="f.preview" alt="New upload preview" />
+              <button
+                type="button"
+                class="remove-btn"
+                (click)="removeNewFile(i)"
+                mat-icon-button
+                color="warn"
+                [attr.aria-label]="'Remove image'">
+                <mat-icon>close</mat-icon>
+              </button>
+              <span class="img-badge new">New</span>
+            </div>
+
+            <!-- Add more trigger -->
+            <div class="upload-more" (click)="fileInput.click()">
+              <mat-icon>add_photo_alternate</mat-icon>
+              <span>{{ 'treesPage.form.clickToUpload' | translate }}</span>
+            </div>
+          </div>
+
+          <!-- Empty placeholder -->
+          <div class="upload-placeholder" *ngIf="!hasAnyImages" (click)="fileInput.click()">
+            <mat-icon>cloud_upload</mat-icon>
+            <span>{{ 'treesPage.form.clickToUpload' | translate }}</span>
+            <small>{{ 'treesPage.form.uploadHint' | translate }}</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button mat-stroked-button type="button" (click)="router.navigate(['/app/trees'])">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="saving">
+          <mat-spinner diameter="18" *ngIf="saving"></mat-spinner>
+          <span *ngIf="!saving">{{ 'common.save' | translate }}</span>
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

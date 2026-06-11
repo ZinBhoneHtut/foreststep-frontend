@@ -1,0 +1,42 @@
+<mat-toolbar class="navbar" color="primary">
+  <button mat-icon-button class="menu-btn" (click)="toggleSidebar()" aria-label="Toggle sidebar">
+    <mat-icon>menu</mat-icon>
+  </button>
+  <button mat-icon-button class="mobile-menu-btn" (click)="toggleMobile()" aria-label="Open menu">
+    <mat-icon>menu</mat-icon>
+  </button>
+
+  <span class="page-title">{{ pageTitle$ | async }}</span>
+  <span class="spacer"></span>
+
+  <button
+    *ngIf="auth.hasBothRoles"
+    mat-stroked-button
+    class="switch-btn"
+    (click)="switchMode()"
+    [attr.aria-label]="((viewMode.viewMode$ | async) === 'user') ? ('nav.switchToAdmin' | translate) : ('nav.switchToUser' | translate)"
+  >
+    <mat-icon class="switch-icon" >{{ (viewMode.viewMode$ | async) === 'user' ? 'admin_panel_settings' : 'person' }}</mat-icon>
+    <span class="switch-label">
+      {{ (viewMode.viewMode$ | async) === 'user' ? ('nav.switchToAdmin' | translate) : ('nav.switchToUser' | translate) }}
+    </span>
+  </button>
+
+  <button mat-button [matMenuTriggerFor]="langMenu" class="lang-btn" aria-label="Select language">
+    <mat-icon class="lang-icon">language</mat-icon>
+    <span class="lang-flag">{{ currentLangObj.flag }}</span>
+    <span class="lang-label">{{ currentLangObj.label }}</span>
+    <mat-icon class="lang-arrow">arrow_drop_down</mat-icon>
+  </button>
+
+  <mat-menu #langMenu="matMenu" xPosition="before" class="lang-menu">
+    @for (lang of languages; track lang.code) {
+      <button mat-menu-item (click)="changeLanguage(lang.code)" [class.active]="currentLang === lang.code">
+        <span class="lang-menu-flag">{{ lang.flag }}</span>
+        <span>{{ lang.label }}</span>
+      </button>
+    }
+  </mat-menu>
+
+  <span class="date-display">{{ currentDate }}</span>
+</mat-toolbar>

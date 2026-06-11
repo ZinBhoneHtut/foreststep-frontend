@@ -1,0 +1,656 @@
+/* =====================================================
+   User Panel — Card-Based Dashboard
+   ===================================================== */
+
+@use "sass:math";
+
+/* ---------- Variables ---------- */
+$accent: #2E7D32;
+$accent2: #1B5E20;
+$accentLight: #E8F5E9;
+$text: #1a2e1a;
+$muted: #5c735c;
+
+$ringR: 27;
+$ringC: 2 * math.$pi * $ringR;
+
+/* ---------- Page ---------- */
+.user-home {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px 0 32px;
+  animation: fadeUp 0.5s ease both;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Mat-Card overrides ---------- */
+.dash-card {
+  border-radius: 18px !important;
+  border: 1px solid rgba(46, 125, 50, 0.12) !important;
+  background: #fff;
+  box-shadow: 0 4px 24px rgba(46, 125, 50, 0.06) !important;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    box-shadow: 0 8px 32px rgba(46, 125, 50, 0.10) !important;
+  }
+
+  mat-card-header {
+    padding-top: 16px;
+
+    mat-icon[mat-card-avatar] {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: $accentLight;
+      color: $accent;
+      display: grid;
+      place-items: center;
+    }
+
+    mat-card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: $text;
+    }
+
+    .spacer {
+      flex: 1 1 auto;
+    }
+  }
+
+  mat-card-content {
+    padding-top: 8px;
+  }
+}
+
+/* ---------- Welcome card ---------- */
+.welcome-card {
+  overflow: hidden;
+
+  .welcome-content {
+    position: relative;
+    padding: 28px 24px;
+    background: linear-gradient(120deg, $accentLight 0%, #f1f8e9 50%, #ffffff 100%);
+    border-radius: 18px;
+    min-height: 120px;
+  }
+
+  .welcome-leaves {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    border-radius: inherit;
+
+    .welcome-leaf {
+      position: absolute;
+      color: rgba(46, 125, 50, 0.08);
+      font-size: 2.2rem;
+      animation: floatLeaf 7s ease-in-out infinite;
+    }
+
+    .welcome-leaf:nth-child(1) {
+      top: 12%;
+      left: 6%;
+      animation-delay: 0s;
+    }
+    .welcome-leaf:nth-child(2) {
+      top: 22%;
+      left: 74%;
+      animation-delay: 1.4s;
+    }
+    .welcome-leaf:nth-child(3) {
+      top: 54%;
+      left: 14%;
+      animation-delay: 2.8s;
+    }
+    .welcome-leaf:nth-child(4) {
+      top: 8%;
+      left: 44%;
+      animation-delay: 4.2s;
+    }
+    .welcome-leaf:nth-child(5) {
+      top: 62%;
+      left: 82%;
+      animation-delay: 5.6s;
+    }
+  }
+
+  .welcome-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .welcome-greeting {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: $accent;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 2px;
+  }
+
+  .welcome-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: $accent2;
+    margin: 0 0 6px;
+    line-height: 1.2;
+  }
+
+  .welcome-date {
+    font-size: 0.8rem;
+    color: $muted;
+    margin: 0;
+  }
+
+  .welcome-avatar {
+    color: $accent;
+    flex-shrink: 0;
+
+    mat-icon {
+      font-size: 2.6rem;
+      width: 2.6rem;
+      height: 2.6rem;
+      opacity: 0.35;
+    }
+  }
+}
+
+@keyframes floatLeaf {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(6deg);
+  }
+}
+
+/* ---------- Quick actions ---------- */
+.actions-bar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  button {
+    border-radius: 10px;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 600;
+  }
+}
+
+/* ---------- Stats row ---------- */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  @media (max-width: 520px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stat-card {
+  --stat-accent: #{$accent};
+
+  mat-card-content {
+    padding: 16px;
+  }
+
+  .stat-content {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .stat-ring {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+
+    svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+
+      .stat-ring-bg {
+        fill: none;
+        stroke: rgba(0, 0, 0, 0.06);
+        stroke-width: 5;
+      }
+
+      .stat-ring-fill {
+        fill: none;
+        stroke: var(--stat-accent);
+        stroke-width: 5;
+        stroke-linecap: round;
+        transition: stroke-dashoffset 1s ease;
+      }
+    }
+  }
+
+  .stat-ring-icon {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+
+    mat-icon {
+      color: var(--stat-accent);
+      font-size: 1.3rem;
+      width: 1.3rem;
+      height: 1.3rem;
+    }
+  }
+
+  .stat-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stat-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: $text;
+    line-height: 1.1;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: $muted;
+    font-weight: 500;
+  }
+}
+
+/* ---------- Two-col row ---------- */
+.two-col-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+
+  @media (max-width: 800px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Health card ---------- */
+.health-card {
+  .health-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 8px;
+  }
+
+  .health-item {
+    display: grid;
+    grid-template-columns: 110px 1fr 36px;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .health-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: $text;
+  }
+
+  .health-track {
+    height: 10px;
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .health-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 1s ease;
+  }
+
+  .health-count {
+    text-align: right;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: $text;
+  }
+}
+
+/* ---------- Activity card ---------- */
+.activity-card {
+  .timeline {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .timeline-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 0;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+    transition: background 0.2s ease;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &:hover {
+      background: rgba(46, 125, 50, 0.03);
+      border-radius: 8px;
+      padding-left: 10px;
+      padding-right: 10px;
+      margin-left: -10px;
+      margin-right: -10px;
+    }
+  }
+
+  .timeline-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: #e0e0e0;
+    color: #fff;
+
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+    }
+
+    &.dot-register {
+      background: #2E7D32;
+    }
+
+    &.dot-update {
+      background: #0288d1;
+    }
+  }
+
+  .timeline-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .timeline-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: $text;
+    margin: 0 0 2px;
+    line-height: 1.3;
+  }
+
+  .timeline-date {
+    font-size: 0.72rem;
+    color: $muted;
+    margin: 0;
+  }
+}
+
+/* ---------- Forest card ---------- */
+.forest-card {
+  .forest-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding-top: 8px;
+
+    @media (max-width: 900px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    @media (max-width: 520px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .tree-card {
+    all: unset;
+    cursor: pointer;
+    background: #fff;
+    border: 1px solid rgba(46, 125, 50, 0.10);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(46, 125, 50, 0.12);
+      border-color: rgba(46, 125, 50, 0.22);
+
+      .photo-zoom {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+  }
+
+  .tree-photo {
+    width: 100%;
+    height: 160px;
+    position: relative;
+    overflow: hidden;
+    background: $accentLight;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    &:hover img {
+      transform: scale(1.05);
+    }
+
+    .tree-placeholder {
+      color: rgba(46, 125, 50, 0.18);
+
+      mat-icon {
+        font-size: 3rem;
+        width: 3rem;
+        height: 3rem;
+      }
+    }
+
+    .photo-zoom {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.9);
+      color: $accent;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      transform: scale(0.7);
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+      mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+      }
+    }
+
+    .tree-health-badge {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      backdrop-filter: blur(4px);
+    }
+  }
+
+  .tree-meta {
+    padding: 12px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 0;
+  }
+
+  .tree-species {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: $accent2;
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  .tree-details {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+  }
+
+  .tree-reg {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: $muted;
+    margin: 0;
+  }
+
+  .tree-age {
+    font-size: 0.72rem;
+    color: #888;
+  }
+}
+
+/* ---------- Species card ---------- */
+.species-card {
+  .species-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 8px;
+  }
+
+  .species-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px 6px 6px;
+    border-radius: 20px;
+    background: $accentLight;
+    border: 1px solid rgba(46, 125, 50, 0.12);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: $text;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(46, 125, 50, 0.08);
+    }
+
+    .species-chip-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: $accent;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+  }
+}
+
+/* ---------- Shared helpers ---------- */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+  text-align: center;
+  gap: 10px;
+
+  mat-icon {
+    color: rgba(46, 125, 50, 0.18);
+    font-size: 2.4rem;
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+
+  p {
+    color: $muted;
+    font-size: 0.88rem;
+    margin: 0;
+  }
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+}
+
+/* ---------- Lightbox ---------- */
+::ng-deep .lightbox-backdrop {
+  background: rgba(0, 0, 0, 0.92) !important;
+}
+
+.lightbox-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  padding: 24px;
+
+  .lightbox-photo {
+    max-height: 80vh;
+    max-width: 80vw;
+    border-radius: 10px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  }
+}

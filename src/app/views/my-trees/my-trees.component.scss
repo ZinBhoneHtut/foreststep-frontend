@@ -1,0 +1,437 @@
+/* =====================================================
+   My Trees — Concise card layout with filters
+   ===================================================== */
+
+$accent: #2E7D32;
+$accent2: #1B5E20;
+$accentLight: #E8F5E9;
+$text: #1a2e1a;
+$muted: #5c735c;
+
+.my-trees-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 32px;
+  animation: fadeUp 0.45s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Stats Bar ---------- */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+
+  @media (max-width: 720px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.stat-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid rgba(46, 125, 50, 0.10);
+  box-shadow: 0 2px 12px rgba(46, 125, 50, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(46, 125, 50, 0.08);
+  }
+
+  mat-icon {
+    color: $accent;
+    font-size: 1.3rem;
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+
+  .stat-pill-value {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: $text;
+  }
+
+  .stat-pill-label {
+    font-size: 0.72rem;
+    color: $muted;
+    font-weight: 500;
+    margin-left: 2px;
+  }
+
+  &.healthy mat-icon { color: #16a34a; }
+  &.care   mat-icon { color: #F59E0B; }
+  &.species mat-icon { color: #0288d1; }
+}
+
+/* ---------- Page Header ---------- */
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.page-title {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: $accent2;
+  margin: 0 0 2px;
+}
+
+.page-subtitle {
+  font-size: 0.88rem;
+  color: $muted;
+  margin: 0;
+}
+
+.results-count {
+  font-size: 0.82rem;
+  color: $muted;
+  font-weight: 500;
+  background: #fff;
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(46, 125, 50, 0.10);
+}
+
+/* ---------- Filter Card ---------- */
+.filter-card {
+  border-radius: 14px !important;
+  border: 1px solid rgba(46, 125, 50, 0.10) !important;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(46, 125, 50, 0.04) !important;
+
+  mat-card-content {
+    padding: 12px 16px;
+  }
+}
+
+.filter-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.filter-search {
+  flex: 1 1 220px;
+  min-width: 200px;
+
+  ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+    display: none;
+  }
+}
+
+.filter-select {
+  flex: 0 1 160px;
+  min-width: 140px;
+
+  ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+    display: none;
+  }
+}
+
+.filter-clear {
+  height: 48px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+/* ---------- Tree Grid ---------- */
+.trees-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.tree-card {
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(46, 125, 50, 0.10);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  position: relative;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 32px rgba(46, 125, 50, 0.10);
+    border-color: rgba(46, 125, 50, 0.22);
+
+    .tree-image img {
+      transform: scale(1.06);
+    }
+
+    .detail-btn {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+}
+
+.tree-image-wrapper {
+  position: relative;
+  width: 100%;
+  height: 150px;
+  overflow: hidden;
+  background: $accentLight;
+  flex-shrink: 0;
+}
+
+.tree-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.tree-image-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(46, 125, 50, 0.18);
+
+  mat-icon {
+    font-size: 2.8rem;
+    width: 2.8rem;
+    height: 2.8rem;
+  }
+}
+
+.tree-image-overlay {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  backdrop-filter: blur(4px);
+}
+
+.tree-health-badge {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+/* Card body */
+.tree-card-body {
+  padding: 14px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tree-species {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: $accent2;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tree-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: $muted;
+}
+
+.meta-icon {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
+  color: #9ca3af;
+}
+
+.tree-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.tree-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.tree-age {
+  font-size: 0.72rem;
+  color: #9ca3af;
+  font-weight: 500;
+}
+
+.detail-btn {
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: all 0.25s ease;
+  color: $accent;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* ---------- Chip colors ---------- */
+.health-good {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.health-warning {
+  background: #fef9c3;
+  color: #854d0e;
+}
+
+.health-critical {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.health-unknown {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.status-planted {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.status-growing {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-mature {
+  background: #e9d5ff;
+  color: #6b21a8;
+}
+
+.status-needs-care {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.status-removed {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.status-unknown {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+/* ---------- States ---------- */
+.loading-state,
+.error-state,
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 24px;
+  text-align: center;
+  color: #6b7280;
+  gap: 12px;
+
+  mat-icon {
+    font-size: 3rem;
+    width: 3rem;
+    height: 3rem;
+    color: #d1d5db;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+}
+
+.error-state p {
+  color: #dc2626;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 599px) {
+  .my-trees-page {
+    gap: 12px;
+  }
+
+  .page-title {
+    font-size: 1.3rem;
+  }
+
+  .trees-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-search,
+  .filter-select {
+    flex: 1 1 auto;
+    min-width: auto;
+  }
+
+  .detail-btn {
+    opacity: 1;
+    transform: none;
+  }
+}

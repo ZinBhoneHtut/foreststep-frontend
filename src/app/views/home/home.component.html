@@ -1,0 +1,264 @@
+<div class="dashboard-container">
+  <!-- Welcome Banner -->
+  <div class="welcome-banner">
+    <div class="welcome-content">
+      <mat-icon class="welcome-icon">forest</mat-icon>
+      <div>
+        <h1>{{ 'dashboard.welcomeBack' | translate }}</h1>
+        <p class="welcome-subtitle">{{ 'dashboard.description' | translate }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    <mat-spinner diameter="48"></mat-spinner>
+    <p>Loading dashboard...</p>
+  </div>
+
+  <div *ngIf="!loading && error" class="error-state">
+    <mat-icon>error_outline</mat-icon>
+    <p>{{ error }}</p>
+    <button mat-stroked-button color="primary" (click)="retry()">
+      <mat-icon>refresh</mat-icon> Retry
+    </button>
+  </div>
+
+  <ng-container *ngIf="!loading && stats">
+    <!-- Top Stat Cards -->
+    <div class="stats-grid">
+      <div
+        *ngFor="let card of getStatCards()"
+        class="stat-card clickable-card"
+        [style.--card-color]="card.color"
+        (click)="goTo(card.path)"
+      >
+        <div class="stat-accent"></div>
+        <div class="stat-header">
+          <div class="stat-icon-wrap">
+            <mat-icon [style.color]="card.color">{{ card.icon }}</mat-icon>
+          </div>
+          <span class="stat-label">{{ card.label | translate }}</span>
+        </div>
+        <div class="stat-value">{{ card.value | number }}</div>
+      </div>
+    </div>
+
+    <!-- Middle Row: Health + Status + Users by Role -->
+    <div class="dashboard-row">
+      <!-- Health Overview -->
+      <mat-card class="panel-card health-panel">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>favorite</mat-icon>
+          <mat-card-title>{{ 'dashboard.healthStatusOverview' | translate }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="health-item">
+            <div class="health-label">
+              <span class="dot healthy"></span>
+              <span>Healthy</span>
+            </div>
+            <div class="health-bar">
+              <mat-progress-bar mode="determinate" [value]="healthPercent('healthy')" class="healthy-bar"></mat-progress-bar>
+            </div>
+            <div class="health-count">{{ stats.healthyTrees | number }}</div>
+          </div>
+
+          <div class="health-item">
+            <div class="health-label">
+              <span class="dot warning"></span>
+              <span>Warning</span>
+            </div>
+            <div class="health-bar">
+              <mat-progress-bar mode="determinate" [value]="healthPercent('warning')" class="warning-bar"></mat-progress-bar>
+            </div>
+            <div class="health-count">{{ stats.warningTrees | number }}</div>
+          </div>
+
+          <div class="health-item">
+            <div class="health-label">
+              <span class="dot critical"></span>
+              <span>Critical</span>
+            </div>
+            <div class="health-bar">
+              <mat-progress-bar mode="determinate" [value]="healthPercent('critical')" class="critical-bar"></mat-progress-bar>
+            </div>
+            <div class="health-count">{{ stats.criticalTrees | number }}</div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Tree Status Overview -->
+      <mat-card class="panel-card status-panel">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>timeline</mat-icon>
+          <mat-card-title>Tree Status Overview</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="status-list">
+            <div class="status-row">
+              <div class="status-info">
+                <span class="status-dot" style="background: #22c55e;"></span>
+                <span>Planted</span>
+              </div>
+              <div class="status-bar-wrap">
+                <div class="status-fill" [style.width.%]="statusPercent('planted')"
+                  style="background: #22c55e;"></div>
+              </div>
+              <div class="status-count">{{ stats.plantedTrees | number }}</div>
+            </div>
+
+            <div class="status-row">
+              <div class="status-info">
+                <span class="status-dot" style="background: #0288d1;"></span>
+                <span>Growing</span>
+              </div>
+              <div class="status-bar-wrap">
+                <div class="status-fill" [style.width.%]="statusPercent('growing')"
+                  style="background: #0288d1;"></div>
+              </div>
+              <div class="status-count">{{ stats.growingTrees | number }}</div>
+            </div>
+
+            <div class="status-row">
+              <div class="status-info">
+                <span class="status-dot" style="background: #7c3aed;"></span>
+                <span>Mature</span>
+              </div>
+              <div class="status-bar-wrap">
+                <div class="status-fill" [style.width.%]="statusPercent('mature')"
+                  style="background: #7c3aed;"></div>
+              </div>
+              <div class="status-count">{{ stats.matureTrees | number }}</div>
+            </div>
+
+            <div class="status-row">
+              <div class="status-info">
+                <span class="status-dot" style="background: #f59e0b;"></span>
+                <span>Needs Care</span>
+              </div>
+              <div class="status-bar-wrap">
+                <div class="status-fill" [style.width.%]="statusPercent('needsCare')"
+                  style="background: #f59e0b;"></div>
+              </div>
+              <div class="status-count">{{ stats.needsCareTrees | number }}</div>
+            </div>
+
+            <div class="status-row">
+              <div class="status-info">
+                <span class="status-dot" style="background: #9ca3af;"></span>
+                <span>Removed</span>
+              </div>
+              <div class="status-bar-wrap">
+                <div class="status-fill" [style.width.%]="statusPercent('removed')"
+                  style="background: #9ca3af;"></div>
+              </div>
+              <div class="status-count">{{ stats.removedTrees | number }}</div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Users by Role + Activity -->
+      <mat-card class="panel-card users-panel">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>people_alt</mat-icon>
+          <mat-card-title>User Snapshot</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="user-totals">
+            <div class="user-total-item">
+              <mat-icon>verified_user</mat-icon>
+              <div>
+                <div class="user-total-value">{{ stats.activeUsers | number }}</div>
+                <div class="user-total-label">Active Users</div>
+              </div>
+            </div>
+            <div class="user-total-item">
+              <mat-icon>block</mat-icon>
+              <div>
+                <div class="user-total-value">{{ stats.inactiveUsers | number }}</div>
+                <div class="user-total-label">Inactive Users</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="role-list" *ngIf="getRoleEntries().length">
+            <div class="role-row" *ngFor="let r of getRoleEntries()">
+              <div class="role-name">{{ r.name }}</div>
+              <div class="role-bar-wrap">
+                <div class="role-fill" [style.width.%]="(r.count / (stats.totalUsers || 1)) * 100"
+                  style="background: #2E7D32;"></div>
+              </div>
+              <div class="role-count">{{ r.count }}</div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Bottom Row: Quick Actions + Growth Summary -->
+    <div class="dashboard-row">
+      <!-- Quick Actions -->
+      <mat-card class="panel-card actions-panel">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>bolt</mat-icon>
+          <mat-card-title>Quick Actions</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="actions-grid">
+            <button
+              mat-raised-button
+              *ngFor="let action of getQuickActions()"
+              [style.--btn-color]="action.color"
+              class="action-btn"
+              (click)="goTo(action.path)"
+            >
+              <mat-icon>{{ action.icon }}</mat-icon>
+              <span>{{ action.label | translate }}</span>
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Growth Summary -->
+      <mat-card class="panel-card growth-panel">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>trending_up</mat-icon>
+          <mat-card-title>Growth Summary</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="growth-grid">
+            <div class="growth-item">
+              <mat-icon>calendar_month</mat-icon>
+              <div class="growth-info">
+                <div class="growth-value">{{ stats.treesAddedThisMonth | number }}</div>
+                <div class="growth-label">Trees Added This Month</div>
+              </div>
+            </div>
+            <div class="growth-item">
+              <mat-icon>event</mat-icon>
+              <div class="growth-info">
+                <div class="growth-value">{{ stats.treesAddedThisYear | number }}</div>
+                <div class="growth-label">Trees Added This Year</div>
+              </div>
+            </div>
+            <div class="growth-item">
+              <mat-icon>image</mat-icon>
+              <div class="growth-info">
+                <div class="growth-value">{{ stats.totalImages | number }}</div>
+                <div class="growth-label">Total Photos Uploaded</div>
+              </div>
+            </div>
+            <div class="growth-item">
+              <mat-icon>assignment_turned_in</mat-icon>
+              <div class="growth-info">
+                <div class="growth-value">{{ stats.totalActivities | number }}</div>
+                <div class="growth-label">Care Activities Logged</div>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </ng-container>
+</div>

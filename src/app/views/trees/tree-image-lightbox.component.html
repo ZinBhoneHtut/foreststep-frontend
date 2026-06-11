@@ -1,0 +1,21 @@
+<div class="lightbox-backdrop" (click)="onBackdropClick($event)" (keydown)="onKeydown($event)" tabindex="0">
+  <button class="close-btn" (click)="close()" aria-label="Close">
+    <mat-icon>close</mat-icon>
+  </button>
+
+  <button class="nav-btn prev" *ngIf="hasPrev" (click)="prev()" aria-label="Previous image">
+    <mat-icon>chevron_left</mat-icon>
+  </button>
+
+  <div class="image-container">
+    <img *ngIf="data.images[currentIndex] as src" [src]="src" alt="Tree photo" class="lightbox-image" />
+  </div>
+
+  <button class="nav-btn next" *ngIf="hasNext" (click)="next()" aria-label="Next image">
+    <mat-icon>chevron_right</mat-icon>
+  </button>
+
+  <div class="counter" *ngIf="data.images.length > 1">
+    {{ currentIndex + 1 }} / {{ data.images.length }}
+  </div>
+</div>

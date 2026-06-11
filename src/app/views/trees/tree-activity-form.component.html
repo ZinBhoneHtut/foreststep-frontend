@@ -1,0 +1,63 @@
+<h2 mat-dialog-title>
+  <mat-icon>{{ editMode ? 'edit' : 'add_circle' }}</mat-icon>
+  {{ (editMode ? 'activity.editTitle' : 'activity.createTitle') | translate }}
+</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" class="activity-form">
+    <div class="form-row">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ 'activity.type' | translate }}</mat-label>
+        <mat-select formControlName="activityType" required>
+          <mat-option *ngFor="let type of activityTypes" [value]="type.value">
+            {{ type.label }}
+          </mat-option>
+        </mat-select>
+        <mat-icon matPrefix>assignment_turned_in</mat-icon>
+        <mat-error *ngIf="form.get('activityType')?.hasError('required')">
+          {{ 'activity.typeRequired' | translate }}
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ 'activity.date' | translate }}</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="performedDate" required />
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+        <mat-icon matPrefix>event</mat-icon>
+        <mat-error *ngIf="form.get('performedDate')?.hasError('required')">
+          {{ 'activity.dateRequired' | translate }}
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ 'activity.performedBy' | translate }}</mat-label>
+        <input matInput formControlName="performedBy" placeholder="e.g. John Doe" />
+        <mat-icon matPrefix>person</mat-icon>
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ 'activity.notes' | translate }}</mat-label>
+        <textarea matInput formControlName="notes" rows="3" placeholder="Any observations or details..."></textarea>
+        <mat-icon matPrefix>notes</mat-icon>
+      </mat-form-field>
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()" [disabled]="loading">
+    {{ 'common.cancel' | translate }}
+  </button>
+  <button mat-raised-button color="primary" (click)="save()" [disabled]="form.invalid || loading">
+    <mat-icon *ngIf="!loading">{{ editMode ? 'save' : 'add' }}</mat-icon>
+    <mat-spinner *ngIf="loading" diameter="18"></mat-spinner>
+    {{ (editMode ? 'common.update' : 'common.create') | translate }}
+  </button>
+</mat-dialog-actions>

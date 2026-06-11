@@ -1,0 +1,60 @@
+/* User panel design tokens & theme overrides.
+   Imported once from app-layout.component.scss. */
+
+:root {
+  --user-bg: #F0F7F0;
+  --user-surface: #FFFFFF;
+  --user-surface-alt: #F1F8E9;
+  --user-primary: #2E7D32;
+  --user-primary-soft: #66BB6A;
+  --user-accent: #F59E0B;
+  --user-text: #1F2937;
+  --user-text-muted: #6B7280;
+  --user-text-soft: #2E4A35;
+  --user-border: rgba(46, 125, 50, 0.12);
+  --user-radius-lg: 20px;
+  --user-radius-sm: 12px;
+  --user-shadow: 0 4px 24px rgba(46, 125, 50, 0.08);
+  --user-shadow-lg: 0 12px 36px rgba(46, 125, 50, 0.12);
+}
+
+.theme-user {
+  background: var(--user-bg);
+  color: var(--user-text);
+
+  .content {
+    background: var(--user-bg);
+  }
+
+  /* Navbar — soft green gradient, distinct from admin white */
+  .navbar {
+    background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 60%, #ffffff 100%);
+    backdrop-filter: saturate(140%) blur(8px);
+    -webkit-backdrop-filter: saturate(140%) blur(8px);
+    border-bottom: 1px solid var(--user-border);
+    color: var(--user-primary);
+    box-shadow: 0 2px 16px rgba(46, 125, 50, 0.06);
+  }
+
+  .navbar .mat-icon,
+  .navbar .page-title {
+    color: var(--user-primary);
+  }
+
+  .navbar .lang-btn,
+  .navbar .lang-btn .mat-icon {
+    color: var(--user-primary-soft);
+  }
+
+  .navbar .switch-btn {
+    border-color: var(--user-primary-soft);
+    color: var(--user-primary-soft);
+    background: rgba(255, 255, 255, 0.5);
+  }
+
+  .user-card {
+    border-radius: var(--user-radius-lg);
+    background: var(--user-surface);
+    box-shadow: var(--user-shadow);
+  }
+}

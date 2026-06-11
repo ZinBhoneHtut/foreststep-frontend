@@ -1,0 +1,68 @@
+<div class="activity-log-dialog">
+  <div class="dialog-header">
+    <div class="dialog-title-block">
+      <mat-icon class="dialog-title-icon">assignment_turned_in</mat-icon>
+      <div>
+        <h2 class="dialog-title">Care Activity Log</h2>
+        <p class="dialog-subtitle">{{ treeName }} <span class="tree-id">(#{{ treeId }})</span></p>
+      </div>
+    </div>
+    <button mat-icon-button (click)="close()" class="close-btn">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="dialog-actions-bar">
+    <span class="spacer"></span>
+    <button mat-raised-button color="primary" (click)="openForm()">
+      <mat-icon>add</mat-icon>
+      Record Activity
+    </button>
+  </div>
+
+  <div class="dialog-content">
+    <div *ngIf="loading" class="loading-state">
+      <mat-spinner diameter="32"></mat-spinner>
+      <p>Loading activities...</p>
+    </div>
+
+    <div *ngIf="!loading && activities.length === 0" class="empty-state">
+      <mat-icon>assignment_turned_in</mat-icon>
+      <p>No care activities recorded yet.</p>
+      <button mat-stroked-button color="primary" (click)="openForm()">
+        <mat-icon>add</mat-icon>
+        Record First Activity
+      </button>
+    </div>
+
+    <div *ngIf="!loading && activities.length > 0" class="activity-list">
+      <div class="activity-row" *ngFor="let act of sortedActivities()">
+        <div class="activity-icon" [style.background]="getMeta(act.activityType).color">
+          <mat-icon>{{ getMeta(act.activityType).icon }}</mat-icon>
+        </div>
+
+        <div class="activity-body">
+          <div class="activity-header">
+            <span class="activity-type">{{ getMeta(act.activityType).label }}</span>
+            <span class="activity-date">{{ formatDate(act.performedDate) }}</span>
+          </div>
+          <p class="activity-notes" *ngIf="act.notes">{{ act.notes }}</p>
+          <div class="activity-footer" *ngIf="act.performedBy">
+            <span class="activity-performer">
+              <mat-icon>person_outline</mat-icon>{{ act.performedBy }}
+            </span>
+          </div>
+        </div>
+
+        <div class="activity-actions">
+          <button mat-icon-button (click)="openForm(act)" matTooltip="Edit">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="deleteActivity(act)" matTooltip="Delete">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

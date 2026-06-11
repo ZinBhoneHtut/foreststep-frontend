@@ -1,0 +1,60 @@
+<div class="settings-page">
+  <div class="page-header">
+    <div class="header-text">
+      <h1>{{ 'settingsPage.title' | translate }}</h1>
+      <p>{{ 'settingsPage.subtitle' | translate }}</p>
+    </div>
+    <button mat-flat-button color="primary" (click)="saveAll()" [disabled]="!isDirty || saving" class="save-btn">
+      <mat-icon *ngIf="!saving">save</mat-icon>
+      <mat-icon *ngIf="saving" class="spin">sync</mat-icon>
+      {{ 'common.save' | translate }}
+    </button>
+  </div>
+
+  <div class="loading-wrap" *ngIf="loading">
+    <mat-spinner diameter="48"></mat-spinner>
+  </div>
+
+  <div class="settings-content" *ngIf="!loading">
+    <mat-accordion multi="true">
+      <mat-expansion-panel
+        *ngFor="let cat of categories; let first = first"
+        [expanded]="first"
+        class="category-panel"
+      >
+        <mat-expansion-panel-header>
+          <mat-panel-title class="panel-title">
+            <mat-icon class="category-icon">{{ getCategoryIcon(cat.category) }}</mat-icon>
+            <span class="category-label">{{ 'settingsPage.categories.' + (cat.category | lowercase) | translate }}</span>
+            <span class="category-key">{{ cat.category }}</span>
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+
+        <div class="settings-grid">
+          <div class="setting-row" *ngFor="let s of cat.settings">
+            <mat-form-field appearance="outline" class="setting-field" [class.readonly]="!s.editable">
+              <mat-label>
+                {{ 'settingsPage.keys.' + (cat.category | lowercase) + '_' + s.settingKey | translate: {default: s.settingKey} }}
+              </mat-label>
+              <input
+                matInput
+                [(ngModel)]="s.settingValue"
+                [type]="s.encrypted ? 'password' : 'text'"
+                [readonly]="!s.editable"
+                (ngModelChange)="markDirty(s)"
+              />
+              <mat-hint *ngIf="s.description">{{ s.description }}</mat-hint>
+              <mat-icon matSuffix *ngIf="s.encrypted" matTooltip="Encrypted">lock</mat-icon>
+              <mat-icon matSuffix *ngIf="!s.editable" matTooltip="Read-only">lock_outline</mat-icon>
+            </mat-form-field>
+          </div>
+        </div>
+      </mat-expansion-panel>
+    </mat-accordion>
+
+    <div class="empty-state" *ngIf="categories.length === 0">
+      <mat-icon>tune</mat-icon>
+      <p>{{ 'settingsPage.empty' | translate }}</p>
+    </div>
+  </div>
+</div>

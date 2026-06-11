@@ -1,0 +1,16 @@
+<div
+  class="layout"
+  [class.sidebar-collapsed]="collapsed"
+  [class.mobile-open]="mobileOpen"
+  [class.theme-admin]="(viewMode.viewMode$ | async) === 'admin'"
+  [class.theme-user]="(viewMode.viewMode$ | async) === 'user'"
+>
+  <app-sidebar *ngIf="(viewMode.viewMode$ | async) === 'admin'"></app-sidebar>
+  <app-user-sidebar *ngIf="(viewMode.viewMode$ | async) === 'user'"></app-user-sidebar>
+  <div class="main">
+    <app-navbar></app-navbar>
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

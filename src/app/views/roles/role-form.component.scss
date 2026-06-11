@@ -1,0 +1,9 @@
+.form-card { max-width: 720px; margin: 0 auto; border-radius: 12px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.w-full { width: 100%; }
+.span-2 { grid-column: span 2; }
+.permissions-section { display: flex; flex-direction: column; gap: 8px; }
+.permissions-section label { font-size: 0.875rem; color: #374151; font-weight: 500; }
+.permissions-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+@media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } .span-2 { grid-column: span 1; } }

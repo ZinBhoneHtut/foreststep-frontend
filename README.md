@@ -1,21 +1,6 @@
 # ForestStep Frontend
 
-A Vue 3 + Vuetify 3 admin dashboard for the ForestStep tree management system.
-
----
-
-## Table of Contents
-
-1. [Tech Stack](#tech-stack)
-2. [Project Structure](#project-structure)
-3. [Getting Started](#getting-started)
-4. [Design System](#design-system)
-5. [Component Architecture](#component-architecture)
-6. [Page Patterns](#page-patterns)
-7. [State Management](#state-management)
-8. [API & Error Handling](#api--error-handling)
-9. [Routing](#routing)
-10. [How To Modify](#how-to-modify)
+An Angular 19 single-page application for the ForestStep tree-management platform. Provides an admin dashboard, user self-service portal, public landing page, and full i18n support (English + Myanmar).
 
 ---
 
@@ -23,512 +8,253 @@ A Vue 3 + Vuetify 3 admin dashboard for the ForestStep tree management system.
 
 | Layer | Technology |
 |-------|------------|
-| Framework | Vue 3 (Composition API + `<script setup>`) |
-| Build Tool | Vite 8 |
-| UI Library | Vuetify 3 |
-| Icons | Material Design Icons (MDI) |
-| State | Pinia |
-| Routing | Vue Router 4 (history mode) |
-| HTTP | Axios |
-| CSS | Scoped CSS + Vuetify utility classes |
+| Framework | Angular 19 (standalone components) |
+| Build | Angular CLI 19 + esbuild |
+| UI Library | Angular Material 19 (M2 theme) |
+| Icons | Material Design Icons (`<mat-icon>`) |
+| Charts | `@swimlane/ngx-charts` (system health gauges & pies) |
+| Routing | `@angular/router` with functional guards |
+| HTTP | `@angular/common/http` + functional interceptor |
+| State | RxJS `BehaviorSubject` in singleton services |
+| i18n | `@ngx-translate/core` + `@ngx-translate/http-loader` |
+| Forms | Reactive Forms (`FormBuilder` + `Validators`) |
+| Date | `@angular/material/core` native date adapter |
+| CSS | Component SCSS + Material utilities |
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 20+
+- npm 10+
+
+### Install Dependencies
+
+```bash
+npm install
+```
+
+### Development Server
+
+```bash
+ng serve
+# or
+npm start
+```
+
+The app will be served at `http://localhost:4200`.
+
+### Build
+
+```bash
+ng build
+```
+
+Production output goes to `dist/foreststep-frontend/`.
+
+### Watch Mode
+
+```bash
+ng build --watch --configuration development
+# or
+npm run watch
+```
+
+### Tests
+
+```bash
+ng test
+```
 
 ---
 
 ## Project Structure
 
 ```
-src/
-├── api/
-│   ├── axios.js              # Axios instance + interceptors + ApiError class
-│   └── index.js              # API endpoint definitions (auth, trees, users, etc.)
-├── components/
-│   ├── AppLayout.vue         # Root shell: Sidebar + Navbar + page content
-│   ├── Navbar.vue            # Top header bar with dynamic page title
-│   ├── Sidebar.vue           # Fixed left navigation (260px)
-│   └── HelloWorld.vue        # Scaffold demo component (safe to delete)
-├── plugins/
-│   └── vuetify.js          # Theme config, color tokens, component defaults
-├── router/
-│   └── index.js            # Route definitions + auth guards
-├── stores/
-│   ├── auth.js             # Authentication state (token, user, login/logout)
-│   ├── trees.js            # Tree CRUD state
-│   ├── species.js          # Species CRUD state
-│   └── users.js            # User & Role CRUD state
-├── utils/
-│   └── errorHandler.js     # Error message & field-level error helpers
-├── views/
-│   ├── HomeView.vue        # Dashboard with stats cards
-│   ├── LoginView.vue       # Full-screen login page (desktop + mobile)
-│   ├── trees/
-│   │   ├── TreeList.vue    # Data table with search + delete dialog
-│   │   └── TreeForm.vue    # Create / edit form (shared component)
-│   ├── species/
-│   │   ├── SpeciesList.vue
-│   │   └── SpeciesForm.vue
-│   ├── users/
-│   │   ├── UserList.vue
-│   │   └── UserForm.vue
-│   └── roles/
-│       ├── RoleList.vue
-│       └── RoleForm.vue
-├── style.css               # Global base styles + reusable utilities
-├── main.js                 # App bootstrap
-└── App.vue                 # Root `<v-app>` wrapper
+├── .editorconfig                    # EditorConfig (2-space, single quotes for TS)
+├── .vscode/                         # VS Code workspace settings
+│   ├── extensions.json              #   Recommends Angular Language Service
+│   ├── launch.json                  #   Debug configs for ng serve / ng test
+│   └── tasks.json                   #   Background task matchers
+├── angular.json                     # Angular CLI workspace config
+├── package.json                     # Dependencies & npm scripts
+├── tsconfig.json                    # Base TypeScript config
+├── tsconfig.app.json                # App TypeScript config
+├── tsconfig.spec.json               # Test TypeScript config
+├── public/                          # Static assets copied to dist
+│   ├── favicon.ico
+│   ├── favicon.svg
+│   └── icons.svg
+└── src/
+    ├── index.html                   # App HTML template (app-root, Google Identity script)
+    ├── main.ts                      # bootstrapApplication(AppComponent, appConfig)
+    ├── styles.scss                  # Material M2 theme (forest green palette) + utilities
+    ├── environments/
+    │   ├── environment.ts           # Dev API base URLs
+    │   └── environment.prod.ts      # Prod API base URLs
+    ├── assets/
+    │   ├── hero.png
+    │   ├── vite.svg
+    │   ├── vue.svg
+    │   └── i18n/
+    │       ├── en.json              # English translations
+    │       └── my.json              # Myanmar (Burmese) translations
+    └── app/
+        ├── app.component.ts          # Root <router-outlet>, language init
+        ├── app.component.html        # (inline template in .ts; file kept for consistency)
+        ├── app.component.scss
+        ├── app.component.spec.ts
+        ├── app.config.ts             # ApplicationConfig: router, http, i18n, APP_INITIALIZER
+        ├── app.routes.ts             # Top-level routes
+        ├── auth/                     # Authentication & identity
+        │   ├── auth.service.ts         # Login, register, Google OAuth, password reset, refresh token, state
+        │   ├── auth.guard.ts           # Token check for protected routes
+        │   ├── role.guard.ts           # Role-based route guard (factory)
+        │   ├── public-only.guard.ts    # Blocks authenticated users from public pages
+        │   ├── login.component.{ts,html,scss}
+        │   ├── signup.component.{ts,html,scss}          # Google OAuth + email registration
+        │   ├── forgot-password.component.{ts,html,scss}
+        │   └── reset-password.component.{ts,html,scss}
+        ├── core/                     # Cross-cutting singletons
+        │   ├── interceptors/
+        │   │   └── auth.interceptor.ts  # JWT header + 401 redirect + ApiError mapping
+        │   ├── models/
+        │   │   └── api-error.model.ts   # ApiError class + ErrorResponse interface
+        │   └── services/
+        │       ├── api.service.ts       # HTTP wrapper (unwraps ApiResponse<T>.data)
+        │       └── config.service.ts    # Loads public settings (Google OAuth + Maps config)
+        ├── layout/                   # App shell
+        │   ├── app-layout.component.{ts,html,scss}     # Root shell for authenticated pages
+        │   ├── public-layout.component.{ts,html,scss}  # Shell for public pages (landing, login)
+        │   ├── sidebar.component.{ts,html,scss}          # Admin sidebar (deep green)
+        │   ├── user-sidebar.component.{ts,html,scss}     # User sidebar (light gradient)
+        │   ├── navbar.component.{ts,html,scss}           # Top bar + role switch + language
+        │   ├── layout.service.ts        # sidebarOpen$ / mobileOpen$ streams
+        │   ├── view-mode.service.ts     # 'admin' | 'user' toggle (persisted)
+        │   └── user-panel.scss          # User-panel design tokens
+        ├── shared/
+        │   └── utils/
+        │       └── image-url.ts         # resolveImageUrl() helper
+        └── views/                    # Feature pages
+            ├── landing/                # Public marketing landing page
+            ├── home/                   # Admin dashboard + dashboard.service.ts
+            ├── user-home/              # User home + home-router dispatcher
+            ├── my-trees/               # User tree card grid
+            ├── trees/                  # Admin tree list/form/detail + activity log + lightbox
+            │   ├── tree-activity-form.component.{ts,html,scss}
+            │   ├── tree-activity-log.component.{ts,html,scss}
+            │   └── tree-image-lightbox.component.{ts,html,scss}
+            ├── species/                # Species list/form
+            ├── users/                  # User list/form
+            ├── roles/                  # Role list/form
+            ├── settings/               # System settings (admin-only)
+            └── system-health/          # System health + logs + audit dashboard (SYSTEM_ADMIN only)
+                ├── log.model.ts
+                └── log.service.ts
 ```
 
 ---
 
-## Getting Started
+## Key Features
 
-```bash
-# Install dependencies
-npm install
+### Public Area
+- **Landing page** — Marketing page with feature highlights and CTA
+- **Sign In** (`/signin`) — Email/password login
+- **Sign Up** (`/signup`) — Email registration + Google OAuth sign-up
+- **Forgot Password** (`/forgot-password`) — Password reset request
+- **Reset Password** (`/reset-password`) — Token-based password reset
 
-# Dev server (port 5173 by default)
-npm run dev
+### Admin Panel (`/app/*`)
+- **Dashboard** — Stat cards (trees, species, users, roles, images, activities), quick actions, health & status breakdowns
+- **Trees** — CRUD, multi-image upload, detail view, activity logging (WATERING, PRUNING, FERTILIZING, INSPECTION, PEST_CONTROL, MULCHING, STAKING, TRANSPLANTING, OTHER)
+- **Species** — CRUD for tree species catalog
+- **Users** — User management with role assignment
+- **Roles** — Role list/form (requires `ROLE_SYSTEM_ADMIN`)
+- **Settings** — System configuration management (requires `ROLE_SYSTEM_ADMIN`)
+- **System Health** — Real-time dashboard with JVM, database, MinIO storage, disk, and application metrics; includes charts via `@swimlane/ngx-charts` (requires `ROLE_SYSTEM_ADMIN`)
+- **Log Viewer** — Tabbed log viewer with System Logs and Application Logs. Filter by date, level, username, session ID, and logger. View request traces and user activity (requires `ROLE_SYSTEM_ADMIN`)
 
-# Production build
-npm run build
-```
+### User Panel (`/app/*`)
+- **Home** — Personalized welcome, stats, latest trees carousel, activity timeline
+- **My Trees** — Card grid of owned trees
+- **Tree Detail** (`/app/my-trees/:id`) — Read-only detail with lightbox gallery
 
-The dev proxy is configured in `vite.config.js` to forward `/api` to `http://localhost:8080`.
-
----
-
-## Design System
-
-### Color Palette
-
-The project uses a **forest green** primary palette. All colors are defined in `src/plugins/vuetify.js`.
-
-| Token | Light Theme | Dark Theme | Usage |
-|-------|-------------|------------|-------|
-| `primary` | `#2E7D32` | `#66BB6A` | Buttons, links, active states |
-| `secondary` | `#81C784` | `#A5D6A7` | Accents, chip backgrounds |
-| `accent` | `#43A047` | `#81C784` | Highlights |
-| `background` | `#F1F8E9` | `#1B5E20` | Page background |
-| `surface` | `#FFFFFF` | `#2E7D32` | Cards, dialogs |
-| `error` | `#C62828` | `#EF5350` | Errors, delete actions |
-| `success` | `#2E7D32` | `#66BB6A` | Success states |
-| `info` | `#0288D1` | `#29B6F6` | Info chips |
-| `warning` | `#F9A825` | `#FFCA28` | Warning chips |
-| `on-primary` | `#FFFFFF` | `#1B5E20` | Text on primary |
-| `on-background` | `#1B5E20` | `#E8F5E9` | Text on background |
-
-**Custom hard-coded colors** (used in scoped styles outside Vuetify tokens):
-
-| Hex | Name | Where Used |
-|-----|------|------------|
-| `#064E3B` | Deep Forest | Sidebar background, welcome banner |
-| `#22C55E` | Bright Green | Active nav link, brand icon, stat icons |
-| `#1B5E20` | Dark Green | Brand panel, table header text |
-| `#E8F5E9` | Light Green | Table header background, search bar |
-| `#F1F8E9` | Pale Green | Form panel background |
-
-### Typography
-
-| Element | Size | Weight | Color |
-|---------|------|--------|-------|
-| Page title (h2) | `1.25rem` | 700 | `#064E3B` |
-| Card title | `1rem` | 600 | `#111827` |
-| Body text | `0.875rem` | 400 | `#6B7280` |
-| Caption / meta | `0.75rem` | 400 | `#6B7280` |
-| Stat value | `1.5rem` | 700 | `#111827` |
-| Stat label | `0.875rem` | 400 | `#6B7280` |
-
-Font family: `Roboto, system-ui, sans-serif` (set in `style.css`).
-
-### Spacing Scale
-
-| Token | Value | Common Use |
-|-------|-------|------------|
-| `xs` | `4px` | Inline gaps, chip padding |
-| `sm` | `8px` | Button gaps, small margins |
-| `md` | `12px` | Card padding, form row gaps |
-| `lg` | `16px` | Section gaps, grid gaps |
-| `xl` | `20px` | Card internal padding |
-| `2xl` | `24px` | Page padding, banner padding |
-| `3xl` | `32px` | Large section spacing |
-
-### Border Radius
-
-| Element | Radius |
-|---------|--------|
-| Buttons | `lg` (8px) |
-| Cards | `xl` (12px) or `lg` (8px) |
-| Dialogs | `lg` (8px) |
-| Inputs | `lg` (8px) |
-| Stat icons | `12px` |
-| Avatars | `50%` |
-| Chips | `6px` (tonal) / `50%` (pill) |
-
-### Shadows
-
-| Element | Shadow |
-|---------|--------|
-| Cards | `elevation-1` (`0 1px 3px rgba(0,0,0,0.05)`) |
-| Login card | `elevation-8` |
-| Welcome banner | Decorative radial gradients |
+### Cross-Cutting
+- **Role-based access** — `ADMIN`, `SYSTEM_ADMIN`, `USER` roles with normalized checks
+- **View mode toggle** — Users with both admin and user roles can switch panels; persisted in `localStorage`
+- **i18n** — English + Myanmar (Burmese), switchable via navbar
+- **Image handling** — Relative URLs resolved against `imageBaseUrl`; absolute URLs passed through
+- **Lightbox** — `TreeImageLightboxComponent` with keyboard navigation (arrow keys, escape, backdrop click)
+- **Token refresh** — Automatic refresh token rotation support in `AuthService`
 
 ---
 
-## Component Architecture
+## Authentication Flow
 
-### Layout Hierarchy
-
-```
-App.vue (v-app)
-└── RouterView
-    ├── LoginView            (public route, full-screen)
-    └── AppLayout.vue        (authenticated routes)
-        ├── Sidebar.vue      (fixed left, 260px)
-        ├── Navbar.vue       (sticky top, 64px)
-        └── <main>           (router-view for pages)
-            ├── HomeView.vue
-            ├── TreeList.vue / TreeForm.vue
-            ├── SpeciesList.vue / SpeciesForm.vue
-            ├── UserList.vue / UserForm.vue
-            └── RoleList.vue / RoleForm.vue
-```
-
-### `AppLayout.vue`
-
-The shell for all authenticated pages.
-
-| Property | Value |
-|----------|-------|
-| Layout | Flex row (sidebar + main column) |
-| Sidebar | Fixed `260px`, `margin-left: 260px` on main |
-| Page padding | `24px` |
-| Background | `#f0fdf4` |
-
-**To adjust sidebar width:** update both `.sidebar { width }` and `.main-content { margin-left }`.
-
-### `Sidebar.vue`
-
-Fixed left navigation with brand header, nav links, and user footer.
-
-| Property | Value |
-|----------|-------|
-| Width | `260px` |
-| Background | `#064E3B` |
-| Active link | `#22C55E` background, white text |
-| Inactive link | `rgba(255,255,255,0.8)` text |
-| Icons | Custom inline SVGs (20×20) |
-
-**Nav links** use `router-link` with `active` class based on `$route.path.startsWith('/path')`.
-
-**To add a new nav item:** insert a new `router-link` inside `.sidebar-nav` with an SVG icon.
-
-### `Navbar.vue`
-
-Sticky top bar showing the current page title and today's date.
-
-| Property | Value |
-|----------|-------|
-| Height | `64px` |
-| Background | White |
-| Border | `1px solid #e5e7eb` |
-| Page title mapping | Computed from `route.name` |
-
-**To add a new page title:** add an entry to the `titles` object in the `pageTitle` computed property.
+1. `ConfigService` loads public settings (Google Client ID, Google Maps API Key, etc.) on app bootstrap via `APP_INITIALIZER`
+2. `AuthService` hydrates user/token from `localStorage` on startup; if a stored user exists, sets `viewMode` based on roles
+3. `publicOnlyGuard` redirects authenticated users away from `/`, `/signin`, `/signup`
+4. `authGuard` redirects unauthenticated users to `/signin`
+5. `roleGuard` blocks routes when the user lacks required roles
+6. `authInterceptor` attaches `Authorization: Bearer <token>`, handles 401 by clearing storage and redirecting, and maps errors to `ApiError`
+7. `refreshToken()` can be used to rotate the access token via the backend's refresh endpoint
 
 ---
 
-## Page Patterns
+## Environment Configuration
 
-### List Page Pattern (`*List.vue`)
+### Development
 
-Every list view follows the same structure:
+Edit `src/environments/environment.ts`:
 
-```
-v-container (fluid, pa-4 pa-md-6)
-├── Header bar
-│   ├── Title + subtitle
-│   └── "New" button (primary, mdi-plus)
-├── Search bar (fs-search utility)
-│   └── v-text-field inside v-sheet (#E8F5E9 background)
-├── Data table
-│   ├── v-data-table with custom cell templates
-│   ├── Status chips (tonal, color-mapped)
-│   ├── Action buttons (edit + delete)
-│   └── Empty state with icon
-├── Delete confirmation dialog
-│   └── v-dialog with title, text, Cancel + Delete buttons
-└── Error snackbar (top, 4s timeout)
+```ts
+export const environment = {
+  production: false,
+  apiBaseUrl: 'http://localhost:8080',
+  imageBaseUrl: 'http://localhost:8080',
+};
 ```
 
-**Table header style** (applied via `:deep()`):
-- Background: `#E8F5E9`
-- Text: `#1B5E20`, `0.75rem`, uppercase, `letter-spacing: 0.5px`
-- Hover row: `#F1F8E9`
+### Production
 
-**Status color mapping** (chip `variant="tonal"`, `size="x-small"`):
+Edit `src/environments/environment.prod.ts`:
 
-| Domain | Status | Color |
-|--------|--------|-------|
-| Tree | PLANTED | `info` |
-| Tree | GROWING | `success` |
-| Tree | MATURE | `primary` |
-| Tree | NEEDS_CARE | `warning` |
-| Tree | REMOVED | `error` |
-| Health | EXCELLENT | `success` |
-| Health | GOOD | `primary` |
-| Health | FAIR | `warning` |
-| Health | POOR / CRITICAL | `error` |
-| User | Active | `success` |
-| User | Inactive | `error` |
-
-### Form Page Pattern (`*Form.vue`)
-
-Every form follows the same structure:
-
+```ts
+export const environment = {
+  production: true,
+  apiBaseUrl: 'https://api.foreststep.example.com',
+  imageBaseUrl: 'https://api.foreststep.example.com',
+};
 ```
-v-container (fluid, pa-4 pa-md-6)
-├── Header bar
-│   ├── Back arrow button
-│   └── Title + subtitle (dynamic for create/edit)
-├── v-card (elevation-1, rounded-lg, pa-4 pa-md-6)
-│   └── v-form (ref="formRef", @submit.prevent)
-│       ├── v-row dense (2-column on sm+, 1-column on mobile)
-│       │   └── v-col (cols="12" sm="6" or sm="4")
-│       │       └── v-text-field / v-select / v-textarea
-│       ├── v-alert (error display, closable)
-│       └── Action buttons (Cancel + Submit)
-```
-
-**Form conventions:**
-- Inputs: `variant="outlined"`, `density="compact"`, `color="primary"`, `hide-details="auto"`
-- Required fields: `:rules="[rules.required]"`
-- Selects: `item-title`, `item-value` mapped from store data
-- Error handling: `serverErrors` reactive object maps backend `details` to `:error-messages`
-
-**To add a new form field:**
-1. Add property to the `form` reactive object.
-2. Add a `v-col` with the appropriate input component.
-3. Add `:error-messages="serverErrors.fieldName ? [serverErrors.fieldName] : []"`.
 
 ---
 
-## State Management
+## Scripts
 
-### Store Conventions
-
-All stores follow this pattern:
-
-```js
-state: () => ({
-  items: [],          // List data
-  currentItem: null,  // Single item for edit
-  loading: false,     // Global loading flag
-  error: null,        // Error message string
-})
-```
-
-**Fetch actions:**
-- Set `loading = true`, `error = null`
-- On success: populate data
-- On error: set `error = err.message`
-- Always: `loading = false` in `finally`
-
-**Mutating actions** (create/update/delete):
-- Return `{ success: true }` on success
-- Return `{ success: false, error: err }` on failure
-- The component checks `result.success` and maps `result.error.details` to `serverErrors`
-
-### Auth Store (`stores/auth.js`)
-
-| State | Type | Description |
-|-------|------|-------------|
-| `user` | Object | Parsed from `localStorage` on init |
-| `token` | String | JWT from `localStorage` |
-| `loading` | Boolean | Login/register in progress |
-| `error` | String | Last auth error message |
-
-**Getters:** `isAuthenticated`, `isAdmin`, `username`, `fullName`
-
-**Actions:** `login(credentials)`, `register(data)`, `logout()`
+| Script | Description |
+|--------|-------------|
+| `ng serve` / `npm start` | Dev server with HMR |
+| `ng build` | Production build |
+| `ng build --watch` / `npm run watch` | Development build with watch |
+| `ng test` | Unit tests via Karma |
 
 ---
 
-## API & Error Handling
+## Documentation
 
-### Axios Setup (`api/axios.js`)
-
-- Base URL: `http://localhost:8080`
-- Request interceptor: injects `Authorization: Bearer <token>`
-- Response interceptor: converts backend `ErrorResponse` into `ApiError`
-
-### `ApiError` Class
-
-Properties:
-- `status` — HTTP status code
-- `errorCode` — Backend error code (e.g., `ERR_101`)
-- `message` — Human-readable message
-- `path` — Request path
-- `details` — Field-level validation errors (`Record<string, string>`)
-
-Methods:
-- `isUnauthorized()`, `isForbidden()`, `isNotFound()`, `isConflict()`, `isValidationError()`
-- `getFieldErrors()`
-
-### Error Utilities (`utils/errorHandler.js`)
-
-| Function | Purpose |
-|----------|---------|
-| `getErrorMessage(err)` | Safe message extraction |
-| `getFieldErrors(err)` | Extract `details` map |
-| `getFieldError(err, fieldName)` | Get single field error |
-| `buildServerErrors(err)` | Format for Vuetify `:error-messages` |
-
-### Backend Error Codes
-
-| Code | Meaning | HTTP Status |
-|------|---------|-------------|
-| `ERR_001` | Internal server error | 500 |
-| `ERR_002` | Bad request | 400 |
-| `ERR_003` | Validation failed | 400 |
-| `ERR_101` | Resource not found | 404 |
-| `ERR_102` | Duplicate resource | 409 |
-| `ERR_201` | Authentication failed | 401 |
-| `ERR_202` | Invalid credentials | 401 |
-| `ERR_203` | Access denied | 403 |
-| `ERR_301` | Business rule violation | 400 |
+- **Design System & Architecture** — See [`DESIGN.md`](./DESIGN.md) for:
+  - Visual design tokens (colors, typography, shadows)
+  - Layout system specs
+  - Component patterns (list, form, detail, user home)
+  - State management details
+  - API & error handling conventions
+  - File & naming conventions
+  - Checklist for adding new features
 
 ---
 
-## Routing
+## License
 
-### Route Structure
-
-```
-/login                    → LoginView (public)
-/                         → HomeView (auth)
-/trees                    → TreeList
-/trees/new                → TreeForm (create mode)
-/trees/:id/edit           → TreeForm (edit mode)
-/species                  → SpeciesList
-/species/new              → SpeciesForm
-/species/:id/edit         → SpeciesForm
-/users                    → UserList
-/users/new                → UserForm
-/users/:id/edit           → UserForm
-/roles                    → RoleList
-/roles/new                → RoleForm
-/roles/:id/edit           → RoleForm
-```
-
-### Auth Guards
-
-- `meta.public` — accessible without login (redirects to `/` if already authenticated)
-- `meta.requiresAuth` — redirects to `/login` if no token
-
-### Adding a New Resource
-
-1. **Create views:** `src/views/<resource>/<Resource>List.vue` and `<Resource>Form.vue`
-2. **Add routes** in `src/router/index.js`:
-   ```js
-   {
-     path: '<resource>',
-     name: '<Resource>List',
-     component: () => import('../views/<resource>/<Resource>List.vue'),
-   },
-   {
-     path: '<resource>/new',
-     name: '<Resource>New',
-     component: () => import('../views/<resource>/<Resource>Form.vue'),
-   },
-   {
-     path: '<resource>/:id/edit',
-     name: '<Resource>Edit',
-     component: () => import('../views/<resource>/<Resource>Form.vue'),
-   }
-   ```
-3. **Add nav link** in `src/components/Sidebar.vue`
-4. **Add page title** in `src/components/Navbar.vue`
-5. **Create store** in `src/stores/<resource>.js`
-6. **Add API endpoints** in `src/api/index.js`
-
----
-
-## How To Modify
-
-### Change the Primary Color
-
-Edit `src/plugins/vuetify.js`:
-
-```js
-const forestGreen = {
-  dark: false,
-  colors: {
-    primary: '#YOUR_COLOR',
-    // ...
-  },
-}
-```
-
-Also update hard-coded colors in:
-- `Sidebar.vue` (`#064E3B`, `#22C55E`)
-- `HomeView.vue` (`#064E3B`, `#22C55E`)
-- `Navbar.vue` (`#064E3B`)
-- List views table headers (`#1B5E20`, `#E8F5E9`)
-
-### Adjust Sidebar Width
-
-1. `Sidebar.vue`: `.sidebar { width: 260px; }`
-2. `AppLayout.vue`: `.main-content { margin-left: 260px; }`
-
-### Add a New Dashboard Stat Card
-
-In `HomeView.vue`:
-1. Add a new property to the `stats` computed object.
-2. Copy a `.stat-card` block in the template.
-3. Create a new `.stat-icon` class with background/text colors.
-
-### Change Table Pagination
-
-In any `*List.vue`, adjust:
-```html
-<v-data-table items-per-page="10" ...>
-```
-
-### Add Form Validation Rules
-
-In any `*Form.vue`, extend the `rules` object:
-```js
-const rules = {
-  required: (v) => !!v || 'Required',
-  email: (v) => /.+@.+\..+/.test(v) || 'Invalid email',
-  minLength: (v) => !v || v.length >= 6 || 'Min 6 chars',
-  positiveNumber: (v) => v > 0 || 'Must be positive',
-}
-```
-
-Then apply: `:rules="[rules.required, rules.email]"`
-
-### Customize the Login Page
-
-All login styles are **scoped** inside `LoginView.vue` under `<style scoped>`.
-
-Key sections:
-- `.brand-panel` — left half (green background)
-- `.form-panel` — right half (form card)
-- `.scene` / `.mobile-scene` — decorative nature illustration
-- Responsive breakpoints at `959px` and `1264px`
-
----
-
-## Vuetify Component Defaults
-
-Configured globally in `src/plugins/vuetify.js`:
-
-```js
-defaults: {
-  VBtn:      { variant: 'elevated', rounded: 'lg' },
-  VTextField: { variant: 'outlined', density: 'comfortable', rounded: 'lg' },
-  VCard:     { rounded: 'xl', elevation: 4 },
-}
-```
-
-Override per-component by passing props.
+Proprietary — ForestStep Platform

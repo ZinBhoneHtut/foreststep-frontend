@@ -1,0 +1,50 @@
+<div class="login-wrapper">
+  <mat-card class="login-card">
+    <mat-card-header class="login-header">
+      <mat-card-title class="login-title">{{ 'app.name' | translate }}</mat-card-title>
+      <mat-card-subtitle class="login-subtitle">{{ 'app.admin' | translate }}</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ 'login.username' | translate }}</mat-label>
+          <input matInput formControlName="username" autocomplete="username" />
+          <mat-error *ngIf="loginForm.get('username')?.hasError('required')">
+            {{ 'login.usernameRequired' | translate }}
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ 'login.password' | translate }}</mat-label>
+          <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" autocomplete="current-password" />
+          <button mat-icon-button matSuffix (click)="hidePassword = !hidePassword" type="button">
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
+            {{ 'login.passwordRequired' | translate }}
+          </mat-error>
+        </mat-form-field>
+
+        <div class="error-box" *ngIf="errorMessage">
+          <mat-icon color="warn" style="padding-right: 10px">error</mat-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+
+        <div class="forgot-password-link">
+          <a routerLink="/forgot-password">{{ 'login.forgotPassword' | translate }}</a>
+        </div>
+
+        <button mat-raised-button color="primary" class="w-full login-btn" type="submit" [disabled]="loading || loginForm.invalid">
+          <span *ngIf="!loading">{{ 'login.submit' | translate }}</span>
+          <mat-spinner diameter="20" *ngIf="loading"></mat-spinner>
+        </button>
+
+        <div class="divider">
+          <span>or</span>
+        </div>
+
+        <div #googleBtn class="google-btn-wrap"></div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -1,0 +1,40 @@
+<mat-card class="form-card">
+  <mat-card-header>
+    <mat-card-title>{{ isEdit ? ('rolesPage.editRole' | translate) : ('rolesPage.newRole' | translate) }}</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="form-grid">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ 'rolesPage.name' | translate }}</mat-label>
+          <input matInput formControlName="name" />
+          <mat-error>Required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full span-2">
+          <mat-label>{{ 'rolesPage.description' | translate }}</mat-label>
+          <textarea matInput rows="2" formControlName="description"></textarea>
+        </mat-form-field>
+
+        <div class="permissions-section span-2">
+          <label>{{ 'rolesPage.permissions' | translate }}</label>
+          <div class="permissions-grid">
+            <div class="permission-item" *ngFor="let p of allPermissions">
+              <mat-checkbox [checked]="isSelected(p)" (change)="togglePermission(p)">{{ p }}</mat-checkbox>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button mat-stroked-button type="button" (click)="router.navigate(['/app/roles'])">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="saving">
+          <mat-spinner diameter="18" *ngIf="saving"></mat-spinner>
+          <span *ngIf="!saving">{{ 'common.save' | translate }}</span>
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

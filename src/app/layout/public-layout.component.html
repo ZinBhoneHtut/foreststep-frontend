@@ -1,0 +1,77 @@
+<div class="public-layout">
+  <header class="public-nav">
+    <div class="public-nav-inner">
+      <a class="brand" routerLink="/" aria-label="ForestStep home">
+        <span class="brand-icon">
+          <mat-icon>forest</mat-icon>
+        </span>
+        <span class="brand-text">{{ 'app.name' | translate }}</span>
+      </a>
+
+      <span class="spacer"></span>
+
+      <button mat-button [matMenuTriggerFor]="langMenu" class="lang-btn" aria-label="Select language">
+        <mat-icon class="lang-icon">language</mat-icon>
+        <span class="lang-flag">{{ currentLangObj.flag }}</span>
+        <span class="lang-label">{{ currentLangObj.label }}</span>
+        <mat-icon class="lang-arrow">arrow_drop_down</mat-icon>
+      </button>
+
+      <mat-menu #langMenu="matMenu" xPosition="before" class="lang-menu">
+        @for (lang of languages; track lang.code) {
+          <button mat-menu-item (click)="changeLanguage(lang.code)" [class.active]="currentLang === lang.code">
+            <span class="lang-menu-flag">{{ lang.flag }}</span>
+            <span>{{ lang.label }}</span>
+          </button>
+        }
+      </mat-menu>
+
+      <ng-container *ngIf="auth.isAuthenticated; else guestButtons">
+        <button mat-raised-button color="primary" class="cta-btn" (click)="goToApp()">
+          <mat-icon>arrow_forward</mat-icon>
+          <span class="cta-label">{{ 'nav.goToApp' | translate }}</span>
+        </button>
+      </ng-container>
+      <ng-template #guestButtons>
+        <button mat-stroked-button class="signin-btn" routerLink="/signin">
+          <span class="cta-label">{{ 'nav.signIn' | translate }}</span>
+        </button>
+        <button mat-raised-button color="primary" class="cta-btn" routerLink="/signup">
+          <mat-icon>person_add</mat-icon>
+          <span class="cta-label">{{ 'nav.signUp' | translate }}</span>
+        </button>
+      </ng-template>
+    </div>
+  </header>
+
+  <main class="public-main">
+    <router-outlet></router-outlet>
+  </main>
+
+  <footer class="public-footer">
+    <div class="public-footer-inner">
+      <div class="footer-col footer-brand">
+        <div class="footer-brand-row">
+          <span class="brand-icon brand-icon-sm">
+            <mat-icon>forest</mat-icon>
+          </span>
+          <span class="brand-text">{{ 'app.name' | translate }}</span>
+        </div>
+        <p class="footer-tagline">{{ 'landing.footer.tagline' | translate }}</p>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-heading">{{ 'app.name' | translate }}</h4>
+        <ul class="footer-links">
+          <li><a routerLink="/">{{ 'landing.footer.links.home' | translate }}</a></li>
+          <li><a routerLink="/signin">{{ 'landing.footer.links.signin' | translate }}</a></li>
+          <li><a routerLink="/signup">{{ 'landing.footer.links.signup' | translate }}</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col footer-copyright">
+        <p>{{ 'landing.footer.copyright' | translate: { year: currentYear } }}</p>
+      </div>
+    </div>
+  </footer>
+</div>

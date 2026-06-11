@@ -1,0 +1,588 @@
+<div class="health-page">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1>{{ 'systemHealth.title' | translate }}</h1>
+      <span class="last-updated" *ngIf="lastUpdated && activeTab === 'health'">
+        {{ 'systemHealth.lastUpdated' | translate }} {{ lastUpdated }}
+      </span>
+    </div>
+    <div class="header-actions">
+      <button mat-icon-button (click)="activeTab === 'health' ? loadHealth() : activeTab === 'system' ? loadSystemLogs() : loadAppLogs()"
+        [matTooltip]="'systemHealth.refresh' | translate">
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <mat-tab-group (selectedIndexChange)="onTabChange($event)" animationDuration="300ms">
+    <!-- ── Health Tab ── -->
+    <mat-tab [label]="'systemHealth.healthTab' | translate">
+      <div class="tab-content">
+        <!-- Loading -->
+        <div class="loading-container" *ngIf="loading && !health">
+          <div class="skeleton-grid">
+            <div class="skeleton-mini" *ngFor="let _ of [1,2,3,4,5]"></div>
+            <div class="skeleton-card" *ngFor="let _ of [1,2,3]"></div>
+          </div>
+        </div>
+
+        <!-- Error -->
+        <div class="error-container" *ngIf="error">
+          <mat-icon class="error-icon">error_outline</mat-icon>
+          <p>{{ 'systemHealth.error' | translate }}</p>
+          <button mat-stroked-button color="primary" (click)="loadHealth()">
+            {{ 'systemHealth.retry' | translate }}
+          </button>
+        </div>
+
+        <!-- Dashboard -->
+        <ng-container *ngIf="health">
+          <!-- Mini Status Cards -->
+          <div class="mini-cards-row">
+            <div class="mini-card {{ card.colorClass }}" *ngFor="let card of miniCards">
+              <div class="mini-icon">
+                <mat-icon>{{ card.icon }}</mat-icon>
+              </div>
+              <div class="mini-body">
+                <span class="mini-label">{{ card.label | translate }}</span>
+                <span class="mini-value">{{ card.value | translate }}</span>
+                <span class="mini-sub" *ngIf="card.subtext">{{ card.subtext }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gauges Row -->
+          <div class="charts-row gauges-row">
+            <mat-card class="chart-card">
+              <mat-card-header>
+                <mat-card-title>{{ 'systemHealth.jvm.cpu' | translate }}</mat-card-title>
+              </mat-card-header>
+              <mat-card-content class="gauge-content">
+                <ngx-charts-gauge
+                  [results]="cpuGauge"
+                  [view]="[gaugeWidth, gaugeHeight]"
+                  [scheme]="$any({ name: 'cpu', selectable: true, group: 'ordinal', domain: [gaugeColor(cpuGauge[0]?.value)] })"
+                  [min]="0" [max]="100" [units]="'%'"
+                  [angleSpan]="240" [startAngle]="-120"
+                  [showAxis]="true" [bigSegments]="10" [smallSegments]="5" [animations]="true">
+                </ngx-charts-gauge>
+                <div class="gauge-meta">
+                  <span>{{ health.jvm.availableProcessors }} {{ 'systemHealth.jvm.cores' | translate }}</span>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <mat-card class="chart-card">
+              <mat-card-header>
+                <mat-card-title>{{ 'systemHealth.jvm.heap' | translate }}</mat-card-title>
+              </mat-card-header>
+              <mat-card-content class="gauge-content">
+                <ngx-charts-gauge
+                  [results]="heapGauge"
+                  [view]="[gaugeWidth, gaugeHeight]"
+                  [scheme]="$any({ name: 'heap', selectable: true, group: 'ordinal', domain: [gaugeColor(heapGauge[0]?.value)] })"
+                  [min]="0" [max]="100" [units]="'%'"
+                  [angleSpan]="240" [startAngle]="-120"
+                  [showAxis]="true" [bigSegments]="10" [smallSegments]="5" [animations]="true">
+                </ngx-charts-gauge>
+                <div class="gauge-meta">
+                  <span>{{ formatBytes(health.jvm.heapUsed) }} / {{ formatBytes(health.jvm.heapMax) }}</span>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <mat-card class="chart-card">
+              <mat-card-header>
+                <mat-card-title>{{ 'systemHealth.storage.diskUsage' | translate }}</mat-card-title>
+              </mat-card-header>
+              <mat-card-content class="gauge-content">
+                <ngx-charts-gauge
+                  [results]="diskGauge"
+                  [view]="[gaugeWidth, gaugeHeight]"
+                  [scheme]="$any({ name: 'disk', selectable: true, group: 'ordinal', domain: [gaugeColor(diskGauge[0]?.value)] })"
+                  [min]="0" [max]="100" [units]="'%'"
+                  [angleSpan]="240" [startAngle]="-120"
+                  [showAxis]="true" [bigSegments]="10" [smallSegments]="5" [animations]="true">
+                </ngx-charts-gauge>
+                <div class="gauge-meta">
+                  <span>{{ formatBytes(health.storage.diskFreeBytes) }} {{ 'systemHealth.storage.free' | translate }}</span>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="charts-row">
+            <mat-card class="chart-card">
+              <mat-card-header>
+                <mat-card-title>{{ 'systemHealth.jvm.title' | translate }}</mat-card-title>
+                <mat-card-subtitle>{{ 'systemHealth.memoryBreakdown' | translate }}</mat-card-subtitle>
+              </mat-card-header>
+              <mat-card-content class="pie-content">
+                <ngx-charts-pie-chart
+                  [results]="memoryPie"
+                  [view]="[pieWidth, pieHeight]"
+                  [scheme]="forestScheme"
+                  [doughnut]="true" [arcWidth]="0.55"
+                  [animations]="true" [labels]="true"
+                  [trimLabels]="true" [maxLabelLength]="12"
+                  [tooltipText]="pieTooltip">
+                </ngx-charts-pie-chart>
+              </mat-card-content>
+            </mat-card>
+
+            <mat-card class="chart-card">
+              <mat-card-header>
+                <mat-card-title>{{ 'systemHealth.storage.title' | translate }}</mat-card-title>
+                <mat-card-subtitle>{{ 'systemHealth.storageBreakdown' | translate }}</mat-card-subtitle>
+              </mat-card-header>
+              <mat-card-content class="pie-content">
+                <ngx-charts-pie-chart
+                  [results]="storagePie"
+                  [view]="[pieWidth, pieHeight]"
+                  [scheme]="forestScheme"
+                  [doughnut]="true" [arcWidth]="0.55"
+                  [animations]="true" [labels]="true"
+                  [trimLabels]="true" [maxLabelLength]="12"
+                  [tooltipText]="pieTooltip">
+                </ngx-charts-pie-chart>
+              </mat-card-content>
+            </mat-card>
+
+            <mat-card class="chart-card">
+              <mat-card-header>
+                <mat-card-title>{{ 'systemHealth.database.title' | translate }}</mat-card-title>
+                <mat-card-subtitle>{{ 'systemHealth.tableRecordCounts' | translate }}</mat-card-subtitle>
+              </mat-card-header>
+              <mat-card-content class="bar-content">
+                <ngx-charts-bar-horizontal
+                  [results]="tableBar"
+                  [view]="[barWidth, barHeight]"
+                  [scheme]="forestScheme"
+                  [xAxis]="true" [yAxis]="true"
+                  [showXAxisLabel]="true" [showYAxisLabel]="false"
+                  [xAxisLabel]="'systemHealth.records' | translate"
+                  [showDataLabel]="true" [animations]="true"
+                  [trimYAxisTicks]="true" [maxYAxisTickLength]="12">
+                </ngx-charts-bar-horizontal>
+              </mat-card-content>
+            </mat-card>
+          </div>
+
+          <!-- Second Charts Row -->
+          <div class="charts-row">
+            <mat-card class="chart-card">
+              <mat-card-header>
+                <mat-card-title>{{ 'systemHealth.application.title' | translate }}</mat-card-title>
+                <mat-card-subtitle>{{ 'systemHealth.requestsVsErrors' | translate }}</mat-card-subtitle>
+              </mat-card-header>
+              <mat-card-content class="bar-content">
+                <ngx-charts-bar-vertical
+                  [results]="requestBar"
+                  [view]="[barWidth, barHeight]"
+                  [scheme]="warmScheme"
+                  [xAxis]="true" [yAxis]="true"
+                  [showXAxisLabel]="false" [showYAxisLabel]="true"
+                  [yAxisLabel]="'systemHealth.count' | translate"
+                  [showDataLabel]="true" [animations]="true">
+                </ngx-charts-bar-vertical>
+              </mat-card-content>
+            </mat-card>
+
+            <mat-card class="chart-card detail-card">
+              <mat-card-header>
+                <mat-icon mat-card-avatar>memory</mat-icon>
+                <mat-card-title>{{ 'systemHealth.jvm.title' | translate }}</mat-card-title>
+                <mat-card-subtitle>{{ 'systemHealth.detailedMetrics' | translate }}</mat-card-subtitle>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="detail-grid">
+                  <div class="detail-item">
+                    <span class="detail-label">{{ 'systemHealth.jvm.heap' | translate }}</span>
+                    <span class="detail-value">{{ formatBytes(health.jvm.heapUsed) }} / {{ formatBytes(health.jvm.heapMax) }}</span>
+                    <mat-progress-bar [value]="heapPercent(health.jvm)"></mat-progress-bar>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">{{ 'systemHealth.jvm.nonHeap' | translate }}</span>
+                    <span class="detail-value">{{ formatBytes(health.jvm.nonHeapUsed) }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">{{ 'systemHealth.jvm.cpu' | translate }}</span>
+                    <span class="detail-value">{{ health.jvm.cpuUsagePercent.toFixed(1) }}%</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">{{ 'systemHealth.jvm.uptime' | translate }}</span>
+                    <span class="detail-value">{{ formatDuration(health.jvm.uptimeSeconds) }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">{{ 'systemHealth.jvm.gc' | translate }}</span>
+                    <span class="detail-value">{{ health.jvm.gcCount }} / {{ health.jvm.gcTimeMs }}ms</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">{{ 'systemHealth.processors' | translate }}</span>
+                    <span class="detail-value">{{ health.jvm.availableProcessors }}</span>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <mat-card class="chart-card detail-card">
+              <mat-card-header>
+                <mat-icon mat-card-avatar>storage</mat-icon>
+                <mat-card-title>{{ 'systemHealth.database.title' | translate }}</mat-card-title>
+                <mat-card-subtitle>{{ health.database.databaseProduct }}</mat-card-subtitle>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="detail-grid">
+                  <div class="detail-item">
+                    <span class="detail-label">{{ 'systemHealth.statusLabel' | translate }}</span>
+                    <span class="detail-value">
+                      <span class="status-pill {{ health.database.connected ? 'pill-green' : 'pill-red' }}">
+                        {{ (health.database.connected ? 'systemHealth.database.connected' : 'systemHealth.database.disconnected') | translate }}
+                      </span>
+                    </span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">{{ 'systemHealth.database.response' | translate }}</span>
+                    <span class="detail-value">{{ health.database.responseTimeMs }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">{{ 'systemHealth.database.connections' | translate }}</span>
+                    <span class="detail-value">{{ health.database.activeConnections }} {{ 'systemHealth.active' | translate }} / {{ health.database.totalConnections }} {{ 'systemHealth.total' | translate }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">{{ 'systemHealth.database.version' | translate }}</span>
+                    <span class="detail-value text-mono" [matTooltip]="health.database.databaseVersion">{{ health.database.databaseVersion }}</span>
+                  </div>
+                  <div class="detail-item span-2">
+                    <span class="detail-label">{{ 'systemHealth.database.url' | translate }}</span>
+                    <span class="detail-value text-mono" [matTooltip]="health.database.databaseUrl">{{ health.database.databaseUrl }}</span>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+
+          <!-- Third Row: Storage + Application Details -->
+          <div class="charts-row">
+            <mat-card class="chart-card detail-card">
+              <mat-card-header>
+                <mat-icon mat-card-avatar>cloud</mat-icon>
+                <mat-card-title>{{ 'systemHealth.storage.title' | translate }}</mat-card-title>
+                <mat-card-subtitle>{{ 'systemHealth.storage.title' | translate }} / {{ 'systemHealth.storage.disk' | translate }}</mat-card-subtitle>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="detail-grid">
+                  <div class="detail-item">
+                    <span class="detail-label">{{ 'systemHealth.storage.title' | translate }} {{ 'systemHealth.statusLabel' | translate }}</span>
+                    <span class="detail-value">
+                      <span class="status-pill {{ health.storage.minioReachable ? 'pill-green' : 'pill-red' }}">
+                        {{ (health.storage.minioReachable ? 'systemHealth.storage.minioConnected' : 'systemHealth.storage.minioDisconnected') | translate }}
+                      </span>
+                    </span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">{{ 'systemHealth.storage.bucket' | translate }}</span>
+                    <span class="detail-value">{{ health.storage.minioBucketName }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">{{ 'systemHealth.storage.objects' | translate }}</span>
+                    <span class="detail-value">{{ health.storage.minioObjectCount }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">{{ 'systemHealth.storage.minioSize' | translate }}</span>
+                    <span class="detail-value">{{ formatBytes(health.storage.minioTotalSizeBytes) }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">{{ 'systemHealth.storage.total' | translate }}</span>
+                    <span class="detail-value">{{ formatBytes(health.storage.diskTotalBytes) }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">{{ 'systemHealth.diskFree' | translate }}</span>
+                    <span class="detail-value">{{ formatBytes(health.storage.diskFreeBytes) }}</span>
+                    <mat-progress-bar [value]="diskPercent(health.storage)"></mat-progress-bar>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <mat-card class="chart-card detail-card">
+              <mat-card-header>
+                <mat-icon mat-card-avatar>apps</mat-icon>
+                <mat-card-title>{{ 'systemHealth.application.title' | translate }}</mat-card-title>
+                <mat-card-subtitle>{{ health.application.appName }} v{{ health.application.appVersion }}</mat-card-subtitle>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="detail-grid">
+                  <div class="detail-item">
+                    <span class="detail-label">{{ 'systemHealth.application.java' | translate }}</span>
+                    <span class="detail-value">{{ health.application.javaVersion }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">{{ 'systemHealth.application.os' | translate }}</span>
+                    <span class="detail-value">{{ health.application.osName }} ({{ health.application.osArch }})</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">{{ 'systemHealth.application.requests' | translate }}</span>
+                    <span class="detail-value">{{ health.application.totalRequests }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">{{ 'systemHealth.application.errors' | translate }}</span>
+                    <span class="detail-value {{ health.application.errorCount > 0 ? 'text-danger' : '' }}">
+                      {{ health.application.errorCount }} ({{ health.application.errorRatePercent }}%)
+                    </span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">{{ 'systemHealth.application.startup' | translate }}</span>
+                    <span class="detail-value">{{ startupDuration(health.application.startupTimestamp) }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">{{ 'systemHealth.activeSessions' | translate }}</span>
+                    <span class="detail-value">{{ health.application.activeSessions }}</span>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </ng-container>
+      </div>
+    </mat-tab>
+
+    <!-- ── System Logs Tab ── -->
+    <mat-tab [label]="'systemHealth.logsTab' | translate">
+      <div class="tab-content">
+        <!-- Filters -->
+        <mat-card class="filter-card">
+          <mat-card-content>
+            <div class="filter-row">
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'systemHealth.filters.date' | translate }}</mat-label>
+                <mat-select [(ngModel)]="systemFilters.date">
+                  <mat-option value="">{{ 'systemHealth.filters.allDates' | translate }}</mat-option>
+                  <mat-option *ngFor="let d of availableDates" [value]="d">{{ d }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'systemHealth.filters.level' | translate }}</mat-label>
+                <mat-select [(ngModel)]="systemFilters.level">
+                  <mat-option value="">{{ 'systemHealth.filters.allLevels' | translate }}</mat-option>
+                  <mat-option value="ERROR">ERROR</mat-option>
+                  <mat-option value="WARN">WARN</mat-option>
+                  <mat-option value="INFO">INFO</mat-option>
+                  <mat-option value="DEBUG">DEBUG</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'systemHealth.filters.username' | translate }}</mat-label>
+                <input matInput [(ngModel)]="systemFilters.username" [placeholder]="'systemHealth.filters.usernamePlaceholder' | translate" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'systemHealth.filters.sessionId' | translate }}</mat-label>
+                <input matInput [(ngModel)]="systemFilters.sessionId" [placeholder]="'systemHealth.filters.sessionPlaceholder' | translate" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'systemHealth.filters.logger' | translate }}</mat-label>
+                <input matInput [(ngModel)]="systemFilters.logger" [placeholder]="'systemHealth.filters.loggerPlaceholder' | translate" />
+              </mat-form-field>
+            </div>
+            <div class="filter-actions">
+              <button mat-stroked-button (click)="resetSystemFilters()">{{ 'common.reset' | translate }}</button>
+              <button mat-raised-button color="primary" (click)="applySystemFilters()">{{ 'common.search' | translate }}</button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Loading -->
+        <div class="loading-container" *ngIf="systemLoading">
+          <div class="skeleton-grid">
+            <div class="skeleton-row" *ngFor="let _ of [1,2,3,4,5,6,7,8,9,10]"></div>
+          </div>
+        </div>
+
+        <!-- Error -->
+        <div class="error-container" *ngIf="systemError">
+          <mat-icon class="error-icon">error_outline</mat-icon>
+          <p>{{ 'systemHealth.error' | translate }}</p>
+          <button mat-stroked-button color="primary" (click)="loadSystemLogs()">{{ 'systemHealth.retry' | translate }}</button>
+        </div>
+
+        <!-- Table -->
+        <mat-card class="table-card" *ngIf="!systemLoading && !systemError && systemPage">
+          <mat-card-content>
+            <div class="table-scroll">
+              <table mat-table [dataSource]="systemPage.logs" class="log-table">
+                <ng-container matColumnDef="timestamp">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'systemHealth.columns.timestamp' | translate }}</th>
+                  <td mat-cell *matCellDef="let row">{{ row.timestamp }}</td>
+                </ng-container>
+                <ng-container matColumnDef="level">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'systemHealth.columns.level' | translate }}</th>
+                  <td mat-cell *matCellDef="let row">
+                    <span class="level-badge {{ levelColor(row.level) }}">{{ row.level }}</span>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="logger">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'systemHealth.columns.logger' | translate }}</th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.logger">{{ row.logger | slice:0:30 }}</td>
+                </ng-container>
+                <ng-container matColumnDef="username">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'systemHealth.columns.username' | translate }}</th>
+                  <td mat-cell *matCellDef="let row">{{ row.username || '-' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="sessionId">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'systemHealth.columns.sessionId' | translate }}</th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.sessionId">{{ (row.sessionId | slice:0:12) || '-' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="httpMethod">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'systemHealth.columns.method' | translate }}</th>
+                  <td mat-cell *matCellDef="let row">{{ row.httpMethod || '-' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="requestUri">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'systemHealth.columns.uri' | translate }}</th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.requestUri">{{ (row.requestUri | slice:0:40) || '-' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="message">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'systemHealth.columns.message' | translate }}</th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.message">{{ (row.message | slice:0:60) || '-' }}</td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="systemColumns; sticky: true"></tr>
+                <tr mat-row *matRowDef="let row; columns: systemColumns;"></tr>
+              </table>
+            </div>
+            <mat-paginator
+              [length]="systemPage.total"
+              [pageSize]="systemPage.size"
+              [pageIndex]="systemPage.page"
+              [pageSizeOptions]="[25, 50, 100]"
+              (page)="onSystemPageChange($event)">
+            </mat-paginator>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- ── Application Logs Tab ── -->
+    <mat-tab [label]="'systemHealth.auditTab' | translate">
+      <div class="tab-content">
+        <!-- Filters -->
+        <mat-card class="filter-card">
+          <mat-card-content>
+            <div class="filter-row">
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'systemHealth.filters.date' | translate }}</mat-label>
+                <mat-select [(ngModel)]="appFilters.date">
+                  <mat-option value="">{{ 'systemHealth.filters.allDates' | translate }}</mat-option>
+                  <mat-option *ngFor="let d of availableDates" [value]="d">{{ d }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'systemHealth.filters.level' | translate }}</mat-label>
+                <mat-select [(ngModel)]="appFilters.level">
+                  <mat-option value="">{{ 'systemHealth.filters.allLevels' | translate }}</mat-option>
+                  <mat-option value="ERROR">ERROR</mat-option>
+                  <mat-option value="WARN">WARN</mat-option>
+                  <mat-option value="INFO">INFO</mat-option>
+                  <mat-option value="DEBUG">DEBUG</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'systemHealth.filters.username' | translate }}</mat-label>
+                <input matInput [(ngModel)]="appFilters.username" [placeholder]="'systemHealth.filters.usernamePlaceholder' | translate" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'systemHealth.filters.sessionId' | translate }}</mat-label>
+                <input matInput [(ngModel)]="appFilters.sessionId" [placeholder]="'systemHealth.filters.sessionPlaceholder' | translate" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'systemHealth.filters.logger' | translate }}</mat-label>
+                <input matInput [(ngModel)]="appFilters.logger" [placeholder]="'systemHealth.filters.loggerPlaceholder' | translate" />
+              </mat-form-field>
+            </div>
+            <div class="filter-actions">
+              <button mat-stroked-button (click)="resetAppFilters()">{{ 'common.reset' | translate }}</button>
+              <button mat-raised-button color="primary" (click)="applyAppFilters()">{{ 'common.search' | translate }}</button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Loading -->
+        <div class="loading-container" *ngIf="appLoading">
+          <div class="skeleton-grid">
+            <div class="skeleton-row" *ngFor="let _ of [1,2,3,4,5,6,7,8,9,10]"></div>
+          </div>
+        </div>
+
+        <!-- Error -->
+        <div class="error-container" *ngIf="appError">
+          <mat-icon class="error-icon">error_outline</mat-icon>
+          <p>{{ 'systemHealth.error' | translate }}</p>
+          <button mat-stroked-button color="primary" (click)="loadAppLogs()">{{ 'systemHealth.retry' | translate }}</button>
+        </div>
+
+        <!-- Table -->
+        <mat-card class="table-card" *ngIf="!appLoading && !appError && appPage">
+          <mat-card-content>
+            <div class="table-scroll">
+              <table mat-table [dataSource]="appPage.logs" class="log-table">
+                <ng-container matColumnDef="timestamp">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'systemHealth.columns.timestamp' | translate }}</th>
+                  <td mat-cell *matCellDef="let row">{{ row.timestamp }}</td>
+                </ng-container>
+                <ng-container matColumnDef="level">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'systemHealth.columns.level' | translate }}</th>
+                  <td mat-cell *matCellDef="let row">
+                    <span class="level-badge {{ levelColor(row.level) }}">{{ row.level }}</span>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="logger">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'systemHealth.columns.logger' | translate }}</th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.logger">{{ row.logger | slice:0:30 }}</td>
+                </ng-container>
+                <ng-container matColumnDef="username">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'systemHealth.columns.username' | translate }}</th>
+                  <td mat-cell *matCellDef="let row">{{ row.username || '-' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="sessionId">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'systemHealth.columns.sessionId' | translate }}</th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.sessionId">{{ (row.sessionId | slice:0:12) || '-' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="httpMethod">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'systemHealth.columns.method' | translate }}</th>
+                  <td mat-cell *matCellDef="let row">{{ row.httpMethod || '-' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="requestUri">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'systemHealth.columns.uri' | translate }}</th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.requestUri">{{ (row.requestUri | slice:0:40) || '-' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="message">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'systemHealth.columns.message' | translate }}</th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.message">{{ (row.message | slice:0:60) || '-' }}</td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="appColumns; sticky: true"></tr>
+                <tr mat-row *matRowDef="let row; columns: appColumns;"></tr>
+              </table>
+            </div>
+            <mat-paginator
+              [length]="appPage.total"
+              [pageSize]="appPage.size"
+              [pageIndex]="appPage.page"
+              [pageSizeOptions]="[25, 50, 100]"
+              (page)="onAppPageChange($event)">
+            </mat-paginator>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

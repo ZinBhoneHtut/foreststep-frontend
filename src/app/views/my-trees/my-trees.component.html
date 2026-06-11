@@ -1,0 +1,175 @@
+<div class="my-trees-page">
+
+  <!-- ===== Summary Stats Bar ===== -->
+  <div class="stats-bar" *ngIf="!loading && !error && trees.length > 0">
+    <div class="stat-pill">
+      <mat-icon>park</mat-icon>
+      <span class="stat-pill-value">{{ summaryStats.total }}</span>
+      <span class="stat-pill-label">{{ 'myTrees.summary.total' | translate }}</span>
+    </div>
+    <div class="stat-pill healthy">
+      <mat-icon>favorite</mat-icon>
+      <span class="stat-pill-value">{{ summaryStats.healthy }}</span>
+      <span class="stat-pill-label">{{ 'myTrees.summary.healthy' | translate }}</span>
+    </div>
+    <div class="stat-pill care">
+      <mat-icon>healing</mat-icon>
+      <span class="stat-pill-value">{{ summaryStats.needsCare }}</span>
+      <span class="stat-pill-label">{{ 'myTrees.summary.needsCare' | translate }}</span>
+    </div>
+    <div class="stat-pill species">
+      <mat-icon>category</mat-icon>
+      <span class="stat-pill-value">{{ summaryStats.species }}</span>
+      <span class="stat-pill-label">{{ 'myTrees.summary.species' | translate }}</span>
+    </div>
+  </div>
+
+  <!-- ===== Page Header ===== -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ 'myTrees.title' | translate }}</h1>
+      <p class="page-subtitle">{{ 'myTrees.subtitle' | translate }}</p>
+    </div>
+    <div class="results-count" *ngIf="!loading && !error && trees.length > 0">
+      {{ 'myTrees.results' | translate: { count: filteredTrees.length } }}
+    </div>
+  </div>
+
+  <!-- ===== Filter Toolbar ===== -->
+  <mat-card class="filter-card" *ngIf="!loading && !error && trees.length > 0">
+    <div class="filter-row">
+      <mat-form-field appearance="outline" class="filter-search">
+        <mat-label>{{ 'common.search' | translate }}</mat-label>
+        <input matInput [(ngModel)]="searchText" placeholder="{{ 'myTrees.filters.search' | translate }}" />
+        <mat-icon matPrefix>search</mat-icon>
+        <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText = ''">
+          <mat-icon>close</mat-icon>
+        </button>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-select">
+        <mat-label>{{ 'myTrees.filters.health' | translate }}</mat-label>
+        <mat-select [(ngModel)]="filterHealth">
+          <mat-option value="ALL">{{ 'myTrees.filters.all' | translate }}</mat-option>
+          <mat-option *ngFor="let h of healthOptions.slice(1)" [value]="h">
+            {{ ('healthStatus.' + toLowerCase(h)) | translate }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-select">
+        <mat-label>{{ 'treesPage.status' | translate }}</mat-label>
+        <mat-select [(ngModel)]="filterStatus">
+          <mat-option value="ALL">{{ 'myTrees.filters.all' | translate }}</mat-option>
+          <mat-option *ngFor="let s of statusOptions.slice(1)" [value]="s">
+            {{ ('treeStatus.' + s) | translate }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-select">
+        <mat-label>{{ 'myTrees.filters.sort' | translate }}</mat-label>
+        <mat-select [(ngModel)]="sortBy">
+          <mat-option value="dateDesc">{{ 'myTrees.filters.newest' | translate }}</mat-option>
+          <mat-option value="dateAsc">{{ 'myTrees.filters.oldest' | translate }}</mat-option>
+          <mat-option value="speciesAsc">{{ 'myTrees.filters.speciesAsc' | translate }}</mat-option>
+          <mat-option value="healthDesc">{{ 'myTrees.filters.healthDesc' | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <button mat-stroked-button color="primary" class="filter-clear" *ngIf="hasActiveFilters()" (click)="clearFilters()">
+        <mat-icon>filter_alt_off</mat-icon>
+        {{ 'myTrees.clearFilters' | translate }}
+      </button>
+    </div>
+  </mat-card>
+
+  <!-- ===== States ===== -->
+  @if (loading) {
+    <div class="loading-state">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p>{{ 'common.loading' | translate }}</p>
+    </div>
+  }
+
+  @if (error) {
+    <div class="error-state">
+      <mat-icon class="error-icon">error_outline</mat-icon>
+      <p>{{ error }}</p>
+      <button mat-raised-button color="primary" (click)="loadTrees()">
+        {{ 'common.retry' | translate }}
+      </button>
+    </div>
+  }
+
+  @if (!loading && !error && trees.length === 0) {
+    <div class="empty-state">
+      <mat-icon class="empty-icon">forest</mat-icon>
+      <p>{{ 'myTrees.empty' | translate }}</p>
+    </div>
+  }
+
+  @if (!loading && !error && filteredTrees.length === 0 && trees.length > 0) {
+    <div class="empty-state">
+      <mat-icon class="empty-icon">search_off</mat-icon>
+      <p>{{ 'common.noData' | translate }}</p>
+      <button mat-stroked-button color="primary" (click)="clearFilters()">
+        {{ 'myTrees.clearFilters' | translate }}
+      </button>
+    </div>
+  }
+
+  <!-- ===== Tree Grid ===== -->
+  @if (!loading && !error && filteredTrees.length > 0) {
+    <div class="trees-grid">
+      @for (tree of filteredTrees; track tree.id) {
+        <div class="tree-card" (click)="goToDetail(tree.id)">
+          <div class="tree-image-wrapper">
+            @if (tree.imageUrl) {
+              <img [src]="resolveImageUrl(tree.imageUrl)" class="tree-image" [alt]="tree.speciesName" loading="lazy" />
+            } @else {
+              <div class="tree-image-placeholder">
+                <mat-icon>park</mat-icon>
+              </div>
+            }
+            <div class="tree-image-overlay">
+              <span class="reg-number">#{{ tree.registrationNumber }}</span>
+            </div>
+            <span class="tree-health-badge" [style.background]="healthColor(tree.healthStatus)">
+              {{ ('healthStatus.' + toLowerCase(tree.healthStatus)) | translate }}
+            </span>
+          </div>
+
+          <div class="tree-card-body">
+            <h3 class="tree-species">{{ tree.speciesName || ('myTrees.unknownSpecies' | translate) }}</h3>
+
+            <div class="tree-meta">
+              <div class="meta-item">
+                <mat-icon class="meta-icon">calendar_today</mat-icon>
+                <span>{{ tree.plantedDate | date: 'mediumDate' }}</span>
+              </div>
+              <div class="meta-item" *ngIf="tree.location">
+                <mat-icon class="meta-icon">place</mat-icon>
+                <span>{{ tree.location }}</span>
+              </div>
+            </div>
+
+            <div class="tree-chips">
+              <span class="chip" [class]="statusClass(tree.status)">
+                {{ ('treeStatus.' + tree.status) | translate }}
+              </span>
+            </div>
+
+            <div class="tree-footer">
+              <span class="tree-age">{{ treeAge(tree) }}</span>
+              <button mat-icon-button class="detail-btn" (click)="goToDetail(tree.id); $event.stopPropagation()"
+                [matTooltip]="'common.edit' | translate">
+                <mat-icon>arrow_forward</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,559 @@
+{
+  "app": {
+    "name": "ForestStep",
+    "title": "ForestStep - Tree Management System",
+    "admin": "Admin Panel"
+  },
+  "nav": {
+    "home": "Home",
+    "myTrees": "My Trees",
+    "trees": "Trees",
+    "species": "Species",
+    "users": "Users",
+    "roles": "Roles",
+    "settings": "Settings",
+    "systemHealth": "System Health",
+    "logout": "Logout",
+    "userHome": "Home",
+    "browseSpecies": "Browse Species",
+    "myActivity": "My Activity",
+    "switchToUser": "Switch to user view",
+    "switchToAdmin": "Switch to admin view",
+    "goToApp": "Go to app",
+    "signIn": "Sign In",
+    "signUp": "Sign Up"
+  },
+  "login": {
+    "welcome": "Welcome to ForestStep",
+    "subtitle": "Track, manage, and nurture every tree in your forest with care.",
+    "signInTitle": "Sign in to your account",
+    "username": "Username",
+    "password": "Password",
+    "signIn": "Sign In",
+    "defaultCredentials": "Default admin: admin / admin123",
+    "submit": "Sign In",
+    "usernameRequired": "Username is required",
+    "passwordRequired": "Password is required",
+    "forgotPassword": "Forgot password?"
+  },
+  "forgotPassword": {
+    "title": "Forgot Password",
+    "subtitle": "Enter your email and we'll send you reset instructions.",
+    "email": "Email",
+    "emailRequired": "Email is required",
+    "emailInvalid": "Enter a valid email address",
+    "submit": "Send Reset Link",
+    "backToSignIn": "Back to sign in"
+  },
+  "resetPassword": {
+    "title": "Reset Password",
+    "subtitle": "Enter your new password below.",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm Password",
+    "passwordRequired": "Password is required",
+    "passwordMinLength": "Password must be at least 6 characters",
+    "confirmRequired": "Please confirm your password",
+    "passwordMismatch": "Passwords do not match",
+    "submit": "Reset Password",
+    "backToSignIn": "Back to sign in"
+  },
+  "search": {
+    "placeholder": "Search..."
+  },
+  "healthStatus": {
+    "excellent": "Excellent",
+    "good": "Good",
+    "fair": "Fair",
+    "poor": "Poor",
+    "critical": "Critical"
+  },
+  "common": {
+    "search": "Search",
+    "new": "New",
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "save": "Save",
+    "create": "Create",
+    "update": "Update",
+    "confirm": "Confirm",
+    "close": "Close",
+    "back": "Back",
+    "loading": "Loading...",
+    "retry": "Retry",
+    "noData": "No data found",
+    "actions": "Actions",
+    "active": "Active",
+    "inactive": "Inactive",
+    "reset": "Reset",
+    "yes": "Yes",
+    "no": "No",
+    "required": "Required",
+    "optional": "Optional"
+  },
+  "dashboard": {
+    "welcome": "Welcome back, {{name}}!",
+    "welcomeBack": "Welcome back",
+    "description": "Here's what's happening in your forest today.",
+    "stats": {
+      "totalTrees": "Total Trees",
+      "species": "Species",
+      "users": "Users",
+      "healthyTrees": "Healthy Trees"
+    },
+    "recentTrees": "Recent Trees",
+    "viewAll": "View All",
+    "healthOverview": "Tree Health Overview",
+    "version": "Version",
+    "environment": "Environment",
+    "status": "Status",
+    "operational": "Operational",
+    "quickInfo": "Quick Info",
+    "healthStatusOverview": "Tree Health Overview",
+    "healthy": "Healthy",
+    "warning": "Warning",
+    "critical": "Critical",
+    "totalImages": "Total Images",
+    "totalActivities": "Activities",
+    "addTree": "Add Tree",
+    "addSpecies": "Add Species",
+    "addUser": "Add User",
+    "addRole": "Add Role"
+  },
+  "activity": {
+    "createTitle": "Record Care Activity",
+    "editTitle": "Edit Care Activity",
+    "type": "Activity Type",
+    "typeRequired": "Activity type is required",
+    "date": "Performed Date",
+    "dateRequired": "Date is required",
+    "performedBy": "Performed By",
+    "notes": "Notes"
+  },
+  "usersPage": {
+    "title": "Users",
+    "subtitle": "Manage system users and their roles",
+    "newUser": "New User",
+    "editUser": "Edit User",
+    "username": "Username",
+    "email": "Email",
+    "fullName": "Full Name",
+    "phone": "Phone",
+    "password": "Password",
+    "roles": "Roles",
+    "active": "Active",
+    "deleteUser": "Delete User",
+    "deleteConfirm": "Are you sure you want to delete {{name}}? This action cannot be undone.",
+    "searchPlaceholder": "Search by username, email or name...",
+    "form": {
+      "createTitle": "New User",
+      "createSubtitle": "Create a new system user",
+      "editTitle": "Edit User",
+      "editSubtitle": "Update user details",
+      "password": "Password",
+      "address": "Address",
+      "selectRoles": "Select roles",
+      "activeAccount": "Active Account"
+    }
+  },
+  "rolesPage": {
+    "title": "Roles",
+    "subtitle": "Manage user roles and permissions",
+    "newRole": "New Role",
+    "editRole": "Edit Role",
+    "name": "Name",
+    "description": "Description",
+    "permissions": "Permissions",
+    "deleteRole": "Delete Role",
+    "deleteConfirm": "Are you sure you want to delete {{name}}? This action cannot be undone.",
+    "searchPlaceholder": "Search by role name...",
+    "form": {
+      "createTitle": "New Role",
+      "createSubtitle": "Create a new user role",
+      "editTitle": "Edit Role",
+      "editSubtitle": "Update role details",
+      "roleName": "Role Name"
+    }
+  },
+  "settingsPage": {
+    "title": "General Settings",
+    "subtitle": "Manage system-wide configuration for email, storage, and application",
+    "empty": "No settings found",
+    "categories": {
+      "email": "Email Configuration",
+      "minio": "MinIO Storage",
+      "app": "Application",
+      "jwt": "JWT Security",
+      "oauth2": "OAuth2 Authentication",
+      "maps": "Maps & Location"
+    },
+    "keys": {
+      "email_host": "SMTP Host",
+      "email_port": "SMTP Port",
+      "email_username": "SMTP Username",
+      "email_password": "SMTP Password",
+      "email_smtpAuth": "Enable SMTP Auth",
+      "email_starttlsEnable": "Enable STARTTLS",
+      "minio_endpoint": "Endpoint URL",
+      "minio_accessKey": "Access Key",
+      "minio_secretKey": "Secret Key",
+      "minio_bucket": "Bucket Name",
+      "app_frontendUrl": "Frontend URL",
+      "app_uploadDir": "Upload Directory",
+      "app_maxFileSize": "Max File Size",
+      "app_maxRequestSize": "Max Request Size",
+      "jwt_secret": "JWT Secret",
+      "jwt_expiration": "Access Token Expiration (ms)",
+      "jwt_refreshExpiration": "Refresh Token Expiration (ms)",
+      "oauth2_googleEnabled": "Enable Google Sign-In",
+      "oauth2_googleClientId": "Google Client ID",
+      "oauth2_googleClientSecret": "Google Client Secret",
+      "maps_googleMapsApiKey": "Google Maps API Key"
+    }
+  },
+  "speciesPage": {
+    "title": "Species",
+    "subtitle": "Manage tree species catalog",
+    "newSpecies": "New Species",
+    "editSpecies": "Edit Species",
+    "scientificName": "Scientific Name",
+    "commonName": "Common Name",
+    "name": "Name",
+    "scientificName": "Scientific Name",
+    "family": "Family",
+    "origin": "Origin",
+    "description": "Description",
+    "image": "Image",
+    "myanmarName": "Myanmar Name",
+    "nativeRegion": "Native Region",
+    "maxHeight": "Max Height (m)",
+    "lifespan": "Lifespan (yr)",
+    "deleteSpecies": "Delete Species",
+    "deleteConfirm": "Are you sure you want to delete {{name}}? This action cannot be undone.",
+    "searchPlaceholder": "Search by scientific or common name...",
+    "form": {
+      "createTitle": "New Species",
+      "createSubtitle": "Add a new tree species",
+      "editTitle": "Edit Species",
+      "editSubtitle": "Update species details",
+      "description": "Description"
+    }
+  },
+  "treesPage": {
+    "title": "Trees",
+    "subtitle": "Manage registered trees",
+    "newTree": "New Tree",
+    "editTree": "Edit Tree",
+    "regNo": "Reg. No",
+    "species": "Species",
+    "owner": "Owner",
+    "status": "Status",
+    "registrationNumber": "Registration Number",
+    "speciesName": "Species",
+    "plantedDate": "Planted Date",
+    "healthStatus": "Health Status",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "description": "Description",
+    "image": "Image",
+    "health": "Health",
+    "height": "Height (m)",
+    "deleteTree": "Delete Tree",
+    "deleteConfirm": "Are you sure you want to delete tree {{name}}? This action cannot be undone.",
+    "searchPlaceholder": "Search by registration number, species or owner...",
+    "images": "Images",
+    "age": "Age",
+    "form": {
+      "createTitle": "New Tree",
+      "createSubtitle": "Register a new tree",
+      "editTitle": "Edit Tree",
+      "editSubtitle": "Update tree details",
+      "selectSpecies": "Select species",
+      "selectOwner": "Select owner",
+      "plantedDate": "Planted Date",
+      "location": "Location",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "notes": "Notes",
+      "notesPlaceholder": "Additional observations...",
+      "treeImages": "Tree Images",
+      "uploadOnCreate": "Will upload on create",
+      "clickToUpload": "Click to upload images",
+      "uploadHint": "JPEG, PNG, GIF, WebP — max 5MB each",
+      "uploadNImages": "Upload {{n}} image(s)"
+    },
+    "statuses": {
+      "planted": "Planted",
+      "growing": "Growing",
+      "mature": "Mature",
+      "needsCare": "Needs Care",
+      "removed": "Removed"
+    },
+    "healthStatuses": {
+      "excellent": "Excellent",
+      "good": "Good",
+      "fair": "Fair",
+      "poor": "Poor",
+      "critical": "Critical"
+    }
+  },
+  "treeStatus": {
+    "PLANTED": "Planted",
+    "GROWING": "Growing",
+    "MATURE": "Mature",
+    "NEEDS_CARE": "Needs Care",
+    "REMOVED": "Removed"
+  },
+  "myTrees": {
+    "title": "My Trees",
+    "subtitle": "View and track all trees registered under your account",
+    "empty": "No trees found. Contact an administrator to register trees for your account.",
+    "unknownSpecies": "Unknown Species",
+    "filters": {
+      "search": "Search by species or reg. no...",
+      "health": "Health",
+      "status": "Status",
+      "sort": "Sort by",
+      "all": "All",
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "speciesAsc": "Species A-Z",
+      "healthDesc": "Health best first"
+    },
+    "results": "{{count}} tree(s)",
+    "clearFilters": "Clear filters",
+    "summary": {
+      "total": "Total",
+      "healthy": "Healthy",
+      "needsCare": "Needs Care",
+      "species": "Species"
+    }
+  },
+  "treeDetail": {
+    "loading": "Loading tree details...",
+    "notFound": "Tree not found",
+    "backToList": "Back to list",
+    "noDescription": "No description provided.",
+    "noImages": "No additional images yet.",
+    "futureGallery": "More photos coming soon",
+    "viewFullSize": "View full size",
+    "location": "Location",
+    "planted": "Planted",
+    "owner": "Owner",
+    "species": "Species",
+    "health": "Health",
+    "status": "Status",
+    "updated": "Last updated",
+    "registered": "Registered",
+    "height": "Height",
+    "notes": "Notes",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": "Are you sure you want to delete this tree? This action cannot be undone."
+  },
+  "userHome": {
+    "welcome": "Welcome back, {{name}}",
+    "subtitle": "Here's a snapshot of your forest.",
+    "exploreSpecies": "Explore Species",
+    "stats": {
+      "myTrees": "My Trees",
+      "healthy": "Healthy",
+      "needsCare": "Needs Care",
+      "species": "Species"
+    },
+    "latestTrees": "Your Latest Trees",
+    "viewAll": "View all",
+    "activity": "Recent Activity",
+    "noActivity": "No activity yet.",
+    "treeRegistered": "Registered {{species}}",
+    "treeUpdated": "Health updated to {{status}}",
+    "healthBreakdown": "Health Breakdown",
+    "noTreesYet": "No trees registered yet.",
+    "speciesDiversity": "Species Diversity",
+    "ageYears": "{{count}} yr",
+    "ageMonths": "{{count}} mo",
+    "ageNew": "New"
+  },
+  "home": {
+    "recentTrees": "Recent Trees"
+  },
+  "language": {
+    "en": "English",
+    "my": "Myanmar",
+    "switch": "Language"
+  },
+  "landing": {
+    "nav": {
+      "features": "Features",
+      "howItWorks": "How it works"
+    },
+    "hero": {
+      "eyebrow": "Plant. Track. Grow.",
+      "title": "Track every tree you've ever planted.",
+      "subtitle": "ForestStep helps you document, monitor, and grow your reforestation journey — one tree at a time.",
+      "ctaPrimary": "Sign Up Free",
+      "ctaSecondary": "I already have an account"
+    },
+    "features": {
+      "title": "Everything you need to grow a forest",
+      "trackTrees": {
+        "title": "Track Trees",
+        "desc": "Log every tree you plant with photos, GPS coordinates, and detailed health records that grow with you."
+      },
+      "browseSpecies": {
+        "title": "Browse Species",
+        "desc": "Explore our catalog of tree species with scientific info, native region, and growth characteristics."
+      },
+      "manage": {
+        "title": "Manage Your Forest",
+        "desc": "Stay on top of maintenance, update health, and watch your forest's progress over time."
+      }
+    },
+    "howItWorks": {
+      "title": "How it works",
+      "step1": {
+        "title": "Create your account",
+        "desc": "Sign up in seconds — no credit card required. We just need a username and your name."
+      },
+      "step2": {
+        "title": "Register a tree",
+        "desc": "Add species, location, and photos for every tree you plant. We handle the registration number for you."
+      },
+      "step3": {
+        "title": "Watch your forest grow",
+        "desc": "Update health and status over time. See your full forest come to life on your dashboard."
+      }
+    },
+    "forestStrip": {
+      "caption": "Join planters around the world growing tomorrow's forests, one tree at a time.",
+      "cta": "Get Started"
+    },
+    "footer": {
+      "tagline": "Track, manage, and grow every tree you plant.",
+      "links": {
+        "home": "Home",
+        "signin": "Sign In",
+        "signup": "Sign Up"
+      },
+      "copyright": "© 2026 ForestStep. All rights reserved."
+    }
+  },
+  "systemHealth": {
+    "title": "System Health",
+    "lastUpdated": "Last updated:",
+    "refresh": "Refresh now",
+    "error": "Failed to load system health data.",
+    "retry": "Retry",
+    "status": "System Status",
+    "statuses": {
+      "HEALTHY": "Healthy",
+      "DEGRADED": "Degraded",
+      "DOWN": "Down"
+    },
+    "memoryBreakdown": "Memory Breakdown",
+    "storageBreakdown": "Storage Breakdown",
+    "tableRecordCounts": "Table Record Counts",
+    "requestsVsErrors": "Requests vs Errors",
+    "detailedMetrics": "Detailed Metrics",
+    "records": "Records",
+    "active": "active",
+    "total": "total",
+    "count": "Count",
+    "processors": "Processors",
+    "statusLabel": "Status",
+    "diskFree": "Disk Free",
+    "activeSessions": "Active Sessions",
+    "healthTab": "Health",
+    "logsTab": "System Logs",
+    "auditTab": "Application Logs",
+    "filters": {
+      "date": "Date",
+      "level": "Log Level",
+      "username": "Username",
+      "sessionId": "Session ID",
+      "logger": "Logger",
+      "action": "Action",
+      "allDates": "All Dates",
+      "allLevels": "All Levels",
+      "usernamePlaceholder": "Filter by username...",
+      "sessionPlaceholder": "Filter by session...",
+      "loggerPlaceholder": "Filter by logger...",
+      "actionPlaceholder": "Filter by action..."
+    },
+    "columns": {
+      "timestamp": "Timestamp",
+      "level": "Level",
+      "logger": "Logger",
+      "username": "User",
+      "sessionId": "Session",
+      "method": "Method",
+      "uri": "URI",
+      "message": "Message",
+      "action": "Action",
+      "ip": "IP Address"
+    },
+    "jvm": {
+      "title": "JVM Memory & CPU",
+      "cores": "cores",
+      "heap": "Heap Memory",
+      "nonHeap": "Non-Heap Used",
+      "cpu": "CPU Usage",
+      "uptime": "Uptime",
+      "gc": "GC Count / Time"
+    },
+    "database": {
+      "title": "Database",
+      "connected": "Connected",
+      "disconnected": "Disconnected",
+      "response": "Response:",
+      "url": "URL",
+      "version": "Version",
+      "connections": "Connections",
+      "idle": "idle"
+    },
+    "storage": {
+      "title": "Storage",
+      "disk": "Disk",
+      "minioConnected": "MinIO Connected",
+      "minioDisconnected": "MinIO Disconnected",
+      "bucket": "Bucket",
+      "objects": "Objects",
+      "minioSize": "MinIO Size",
+      "diskUsage": "Disk Usage",
+      "free": "free",
+      "total": "Total Disk"
+    },
+    "application": {
+      "title": "Application",
+      "java": "Java Version",
+      "os": "Operating System",
+      "requests": "Total Requests",
+      "errors": "Errors",
+      "startup": "Uptime since startup"
+    }
+  },
+  "signup": {
+    "title": "Create your account",
+    "subtitle": "Start tracking your trees in minutes.",
+    "username": "Username",
+    "email": "Email",
+    "password": "Password",
+    "fullName": "Full name",
+    "phoneNumber": "Phone number (optional)",
+    "address": "Address (optional)",
+    "usernameRequired": "Username is required",
+    "usernameMaxLength": "Username must not exceed 50 characters",
+    "emailRequired": "Email is required",
+    "emailInvalid": "Enter a valid email address",
+    "emailMaxLength": "Email must not exceed 100 characters",
+    "passwordRequired": "Password is required",
+    "passwordMinLength": "Password must be at least 6 characters",
+    "fullNameRequired": "Full name is required",
+    "fullNameMaxLength": "Full name must not exceed 100 characters",
+    "submit": "Create account",
+    "haveAccount": "Already have an account?",
+    "signInLink": "Sign in",
+    "registrationFailed": "Registration failed. Please try again.",
+    "passwordHint": "Must be at least 6 characters"
+  }
+}

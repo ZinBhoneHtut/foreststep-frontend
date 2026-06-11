@@ -1,0 +1,51 @@
+<mat-card class="form-card">
+  <mat-card-header>
+    <mat-card-title>{{ isEdit ? ('speciesPage.editSpecies' | translate) : ('speciesPage.newSpecies' | translate) }}</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="form-grid">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ 'speciesPage.name' | translate }}</mat-label>
+          <input matInput formControlName="name" />
+          <mat-error *ngIf="form.get('name')?.hasError('required')">Required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ 'speciesPage.scientificName' | translate }}</mat-label>
+          <input matInput formControlName="scientificName" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ 'speciesPage.myanmarName' | translate }}</mat-label>
+          <input matInput formControlName="myanmarName" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ 'speciesPage.nativeRegion' | translate }}</mat-label>
+          <input matInput formControlName="nativeRegion" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ 'speciesPage.lifespan' | translate }}</mat-label>
+          <input matInput type="number" formControlName="lifespan" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full span-2">
+          <mat-label>{{ 'speciesPage.description' | translate }}</mat-label>
+          <textarea matInput rows="3" formControlName="description"></textarea>
+        </mat-form-field>
+      </div>
+
+      <div class="form-actions">
+        <button mat-stroked-button type="button" (click)="router.navigate(['/app/species'])">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="saving">
+          <mat-spinner diameter="18" *ngIf="saving"></mat-spinner>
+          <span *ngIf="!saving">{{ 'common.save' | translate }}</span>
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

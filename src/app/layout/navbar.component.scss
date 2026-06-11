@@ -1,0 +1,160 @@
+.navbar {
+  height: 64px;
+  background: white;
+  border-bottom: 1px solid #e5e7eb;
+  color: #064e3b;
+}
+
+.menu-btn {
+  margin-right: 8px;
+}
+
+.mobile-menu-btn {
+  display: none;
+  margin-right: 8px;
+}
+
+.page-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.lang-btn {
+  margin-right: 16px;
+  text-transform: none;
+  color: #66BB6A;
+  transition: background 0.2s, color 0.2s;
+}
+
+.lang-btn:hover {
+  background: rgba(102, 187, 106, 0.12);
+}
+
+.lang-btn .mat-icon {
+  color: #66BB6A;
+}
+
+.lang-icon {
+  margin-right: 4px;
+}
+
+.lang-flag {
+  font-size: 1rem;
+  margin-right: 6px;
+}
+
+.lang-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+.lang-arrow {
+  margin-left: 2px;
+}
+
+.switch-btn {
+  margin-right: 12px;
+  text-transform: none;
+  border-radius: 999px;
+  border: 1px solid #66BB6A;
+  color: #66BB6A;
+  background: rgba(102, 187, 106, 0.08);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px;
+  font-weight: 500;
+  height: 36px;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.switch-btn:hover {
+  background: rgba(102, 187, 106, 0.18);
+  border-color: #81C784;
+}
+
+.switch-btn .mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.switch-label {
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.switch-icon {
+  color: #66BB6A;
+}
+
+.lang-menu .mat-mdc-menu-item.active {
+  background: #e8f5e9;
+  color: #2E7D32;
+  font-weight: 600;
+}
+
+.lang-menu-flag {
+  margin-right: 8px;
+  font-size: 1rem;
+}
+
+.date-display {
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+@media (max-width: 959px) {
+  .menu-btn {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .date-display {
+    display: none;
+  }
+
+  .page-title {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 599px) {
+  .lang-label {
+    display: none;
+  }
+
+  .lang-flag {
+    margin-right: 2px;
+  }
+
+  .lang-arrow {
+    display: none;
+  }
+
+  .lang-btn {
+    min-width: 40px;
+    padding: 0 8px;
+  }
+
+  .page-title {
+    font-size: 0.9rem;
+  }
+
+  .switch-label {
+    display: none;
+  }
+
+  .switch-btn {
+    padding: 4px 8px;
+    min-width: 0;
+  }
+}

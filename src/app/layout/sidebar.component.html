@@ -1,0 +1,99 @@
+<!-- Mobile overlay backdrop -->
+<div class="sidebar-backdrop" [class.open]="mobileOpen" (click)="onBackdropClick()"></div>
+
+<aside class="sidebar" [class.collapsed]="collapsed" [class.mobile-open]="mobileOpen">
+  <div class="sidebar-brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+        <path d="M2 17l10 5 10-5"/>
+        <path d="M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+    <h1 class="brand-title" *ngIf="!collapsed">{{ 'app.name' | translate }}</h1>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a routerLink="/app" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-link" (click)="onNavClick()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      <span *ngIf="!collapsed">{{ 'nav.home' | translate }}</span>
+    </a>
+
+    <a routerLink="/app/my-trees" routerLinkActive="active" class="nav-link" (click)="onNavClick()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 22v-8"/>
+        <path d="M12 14c-3 0-6-2-6-5s3-5 6-5 6 2 6 5-3 5-6 5z"/>
+      </svg>
+      <span *ngIf="!collapsed">{{ 'nav.myTrees' | translate }}</span>
+    </a>
+
+    <ng-container *ngIf="isAdmin$ | async">
+      <a routerLink="/app/trees" routerLinkActive="active" class="nav-link" (click)="onNavClick()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22v-8"/>
+          <path d="M12 14c-3 0-6-2-6-5s3-5 6-5 6 2 6 5-3 5-6 5z"/>
+        </svg>
+        <span *ngIf="!collapsed">{{ 'nav.trees' | translate }}</span>
+      </a>
+      <a routerLink="/app/species" routerLinkActive="active" class="nav-link" (click)="onNavClick()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 2a10 10 0 00-6.5 17.5L12 12l6.5 7.5A10 10 0 0012 2z"/>
+        </svg>
+        <span *ngIf="!collapsed">{{ 'nav.species' | translate }}</span>
+      </a>
+      <a routerLink="/app/users" routerLinkActive="active" class="nav-link" (click)="onNavClick()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+        </svg>
+        <span *ngIf="!collapsed">{{ 'nav.users' | translate }}</span>
+      </a>
+    </ng-container>
+
+    <ng-container *ngIf="isSystemAdmin$ | async">
+      <a routerLink="/app/roles" routerLinkActive="active" class="nav-link" (click)="onNavClick()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <span *ngIf="!collapsed">{{ 'nav.roles' | translate }}</span>
+      </a>
+      <a routerLink="/app/settings" routerLinkActive="active" class="nav-link" (click)="onNavClick()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+        </svg>
+        <span *ngIf="!collapsed">{{ 'nav.settings' | translate }}</span>
+      </a>
+      <a routerLink="/app/system" routerLinkActive="active" class="nav-link" (click)="onNavClick()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+          <line x1="8" y1="21" x2="16" y2="21"/>
+          <line x1="12" y1="17" x2="12" y2="21"/>
+        </svg>
+        <span *ngIf="!collapsed">{{ 'nav.systemHealth' | translate }}</span>
+      </a>
+    </ng-container>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar">{{ auth.initials }}</div>
+      <div class="user-details" *ngIf="!collapsed">
+        <p class="user-name">{{ auth.fullName }}</p>
+        <p class="user-role">{{ (auth.user$ | async)?.roles?.includes('ROLE_ADMIN') ? 'Administrator' : 'User' }}</p>
+      </div>
+    </div>
+    <button class="logout-btn" (click)="auth.logout()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+        <polyline points="16 17 21 12 16 7"/>
+        <line x1="21" y1="12" x2="9" y2="12"/>
+      </svg>
+      <span *ngIf="!collapsed">{{ 'nav.logout' | translate }}</span>
+    </button>
+  </div>
+</aside>

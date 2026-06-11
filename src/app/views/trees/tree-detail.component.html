@@ -1,0 +1,511 @@
+<div class="tree-detail-container">
+  <div class="page-header">
+    <button mat-icon-button (click)="goBack()" aria-label="Back" class="back-btn">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="title-block">
+      <h1 class="page-title">
+        {{ tree?.speciesName || tree?.treeSpecies?.commonName || ('myTrees.unknownSpecies' | translate) }}
+      </h1>
+      <p class="page-subtitle">Reg. {{ tree?.registrationNumber }}</p>
+    </div>
+    <span class="spacer"></span>
+    <ng-container *ngIf="isAdmin && tree">
+      <button mat-stroked-button color="primary" (click)="goEdit()">
+        <mat-icon>edit</mat-icon>
+        {{ 'treeDetail.edit' | translate }}
+      </button>
+      <button mat-stroked-button color="warn" (click)="deleteTree()">
+        <mat-icon>delete</mat-icon>
+        {{ 'treeDetail.delete' | translate }}
+      </button>
+    </ng-container>
+  </div>
+
+  <div *ngIf="loading" class="state state-loading">
+    <mat-spinner diameter="48"></mat-spinner>
+    <p>{{ 'treeDetail.loading' | translate }}</p>
+  </div>
+
+  <div *ngIf="notFound && !loading" class="state state-notfound">
+    <mat-icon class="state-icon">park</mat-icon>
+    <p>{{ 'treeDetail.notFound' | translate }}</p>
+    <button mat-raised-button color="primary" (click)="goBack()">
+      {{ 'treeDetail.backToList' | translate }}
+    </button>
+  </div>
+
+  <ng-container *ngIf="tree && !loading && !notFound">
+
+    <!-- ===== Quick Stats Bar ===== -->
+    <div class="quick-stats-bar" *ngIf="quickStats">
+      <div class="quick-stat">
+        <mat-icon>timer</mat-icon>
+        <div class="quick-stat-info">
+          <span class="quick-stat-value">{{ quickStats.age || '—' }}</span>
+          <span class="quick-stat-label">Age</span>
+        </div>
+      </div>
+      <div class="quick-stat" *ngIf="tree.height">
+        <mat-icon>height</mat-icon>
+        <div class="quick-stat-info">
+          <span class="quick-stat-value">{{ tree.height }}m</span>
+          <span class="quick-stat-label">Height</span>
+        </div>
+      </div>
+      <div class="quick-stat" *ngIf="tree.diameter">
+        <mat-icon>straighten</mat-icon>
+        <div class="quick-stat-info">
+          <span class="quick-stat-value">{{ tree.diameter }}cm</span>
+          <span class="quick-stat-label">Diameter</span>
+        </div>
+      </div>
+      <div class="quick-stat" *ngIf="tree.canopyWidth">
+        <mat-icon>open_in_full</mat-icon>
+        <div class="quick-stat-info">
+          <span class="quick-stat-value">{{ tree.canopyWidth }}m</span>
+          <span class="quick-stat-label">Canopy</span>
+        </div>
+      </div>
+      <div class="quick-stat" *ngIf="quickStats.daysSinceUpdate != null">
+        <mat-icon>update</mat-icon>
+        <div class="quick-stat-info">
+          <span class="quick-stat-value">{{ quickStats.daysSinceUpdate }}d</span>
+          <span class="quick-stat-label">Since Update</span>
+        </div>
+      </div>
+      <div class="quick-stat" *ngIf="quickStats.totalActivities > 0">
+        <mat-icon>assignment_turned_in</mat-icon>
+        <div class="quick-stat-info">
+          <span class="quick-stat-value">{{ quickStats.totalActivities }}</span>
+          <span class="quick-stat-label">Activities</span>
+        </div>
+      </div>
+      <div class="quick-stat alert" *ngIf="nextCareEstimate">
+        <mat-icon>event</mat-icon>
+        <div class="quick-stat-info">
+          <span class="quick-stat-value">{{ nextCareEstimate }}</span>
+          <span class="quick-stat-label">Next Watering</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Top row: Media + Main Info ===== -->
+    <div class="detail-grid top-row">
+      <!-- Media -->
+      <div class="media-section">
+        <div class="hero-image" (click)="openLightbox(0)" [class.clickable]="primaryImage">
+          <img *ngIf="primaryImage" [src]="resolveImageUrl(primaryImage)" alt="Primary tree photo" />
+          <div *ngIf="!primaryImage" class="hero-placeholder">
+            <mat-icon>park</mat-icon>
+          </div>
+          <div *ngIf="primaryImage" class="hero-overlay">
+            <mat-icon>zoom_in</mat-icon>
+            <span>{{ 'treeDetail.viewFullSize' | translate }}</span>
+          </div>
+          <span class="hero-health-badge" [style.background]="healthColor(tree.healthStatus)">
+            {{ ('healthStatus.' + toLowerCase(tree.healthStatus)) | translate }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Info Card -->
+      <div class="info-section">
+        <mat-card class="info-card">
+          <mat-card-header>
+            <mat-icon mat-card-avatar>info</mat-icon>
+            <mat-card-title>Tree Information</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="chips">
+              <span class="chip" [ngClass]="healthClass(tree.healthStatus)">
+                {{ 'healthStatus.' + (tree.healthStatus | lowercase) | translate }}
+              </span>
+              <span class="chip" [ngClass]="statusClass(tree.status)">
+                {{ 'treeStatus.' + tree.status | translate }}
+              </span>
+            </div>
+
+            <!-- Health meter -->
+            <div class="health-meter">
+              <div class="health-meter-label">
+                <span>Health Score</span>
+                <span class="health-score">{{ healthRank(tree.healthStatus) }}/5</span>
+              </div>
+              <div class="health-meter-track">
+                <div class="health-meter-fill" [style.width.%]="(healthRank(tree.healthStatus) / 5) * 100"
+                  [style.background]="healthColor(tree.healthStatus)">
+                </div>
+              </div>
+              <p class="health-meter-desc">{{ healthLabel(tree.healthStatus) }}</p>
+            </div>
+
+            <mat-divider class="divider"></mat-divider>
+
+            <dl class="meta-list">
+              <div class="meta-row">
+                <dt>{{ 'treeDetail.species' | translate }}</dt>
+                <dd>
+                  <span class="primary">{{ tree.speciesName || tree.treeSpecies?.commonName || '—' }}</span>
+                  <span *ngIf="tree.treeSpecies?.scientificName" class="secondary">
+                    {{ tree.treeSpecies?.scientificName }}
+                  </span>
+                </dd>
+              </div>
+
+              <div *ngIf="isAdmin" class="meta-row">
+                <dt>{{ 'treeDetail.owner' | translate }}</dt>
+                <dd>{{ tree.ownerName || tree.owner?.fullName || tree.owner?.username || '—' }}</dd>
+              </div>
+
+              <div class="meta-row">
+                <dt>{{ 'treeDetail.planted' | translate }}</dt>
+                <dd>{{ tree.plantedDate | date: 'mediumDate' }}</dd>
+              </div>
+
+              <div class="meta-row">
+                <dt>Age</dt>
+                <dd>{{ treeAge(tree) }}</dd>
+              </div>
+
+              <div *ngIf="tree.height" class="meta-row">
+                <dt>{{ 'treeDetail.height' | translate }}</dt>
+                <dd>{{ tree.height }} m</dd>
+              </div>
+
+              <div *ngIf="tree.location" class="meta-row">
+                <dt>{{ 'treeDetail.location' | translate }}</dt>
+                <dd>{{ tree.location }}</dd>
+              </div>
+
+              <div *ngIf="tree.latitude != null && tree.longitude != null" class="meta-row">
+                <dt>GPS</dt>
+                <dd class="gps-value">
+                  <mat-icon>my_location</mat-icon>
+                  {{ tree.latitude | number: '1.5-5' }}, {{ tree.longitude | number: '1.5-5' }}
+                </dd>
+              </div>
+
+              <div *ngIf="tree.lastUpdated" class="meta-row">
+                <dt>{{ 'treeDetail.updated' | translate }}</dt>
+                <dd>{{ tree.lastUpdated | date: 'medium' }}</dd>
+              </div>
+
+              <div *ngIf="tree.createdAt" class="meta-row">
+                <dt>{{ 'treeDetail.registered' | translate }}</dt>
+                <dd>{{ tree.createdAt | date: 'mediumDate' }}</dd>
+              </div>
+            </dl>
+
+            <div *ngIf="tree.notes" class="notes">
+              <h4>{{ 'treeDetail.notes' | translate }}</h4>
+              <p>{{ tree.notes }}</p>
+            </div>
+            <p *ngIf="!tree.notes" class="empty-hint">{{ 'treeDetail.noDescription' | translate }}</p>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+
+    <!-- ===== Environment & Conditions Card ===== -->
+    <mat-card class="detail-card environment-card" *ngIf="hasEnvironmentData">
+      <mat-card-header>
+        <mat-icon mat-card-avatar>terrein</mat-icon>
+        <mat-card-title>Environment & Conditions</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="environment-grid">
+          <div class="env-item" *ngIf="tree.soilType">
+            <div class="env-icon-wrap" style="--env-color: #795548;">
+              <mat-icon>terrain</mat-icon>
+            </div>
+            <div class="env-info">
+              <div class="env-label">Soil Type</div>
+              <div class="env-value">{{ tree.soilType }}</div>
+            </div>
+          </div>
+
+          <div class="env-item" *ngIf="tree.sunlightExposure">
+            <div class="env-icon-wrap" style="--env-color: #F59E0B;">
+              <mat-icon>wb_sunny</mat-icon>
+            </div>
+            <div class="env-info">
+              <div class="env-label">Sunlight</div>
+              <div class="env-value">{{ tree.sunlightExposure }}</div>
+            </div>
+          </div>
+
+          <div class="env-item" *ngIf="tree.waterFrequency">
+            <div class="env-icon-wrap" style="--env-color: #0288d1;">
+              <mat-icon>water_drop</mat-icon>
+            </div>
+            <div class="env-info">
+              <div class="env-label">Watering</div>
+              <div class="env-value">{{ tree.waterFrequency }}</div>
+            </div>
+          </div>
+
+          <div class="env-item" *ngIf="tree.diameter">
+            <div class="env-icon-wrap" style="--env-color: #2E7D32;">
+              <mat-icon>straighten</mat-icon>
+            </div>
+            <div class="env-info">
+              <div class="env-label">Trunk Diameter</div>
+              <div class="env-value">{{ tree.diameter }} cm</div>
+            </div>
+          </div>
+
+          <div class="env-item" *ngIf="tree.canopyWidth">
+            <div class="env-icon-wrap" style="--env-color: #16a34a;">
+              <mat-icon>open_in_full</mat-icon>
+            </div>
+            <div class="env-info">
+              <div class="env-label">Canopy Spread</div>
+              <div class="env-value">{{ tree.canopyWidth }} m</div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- ===== Species Detail Card ===== -->
+    <mat-card class="detail-card species-card" *ngIf="tree.treeSpecies">
+      <mat-card-header>
+        <mat-icon mat-card-avatar>emoji_nature</mat-icon>
+        <mat-card-title>Species Details</mat-card-title>
+        <mat-card-subtitle *ngIf="tree.treeSpecies.scientificName">{{ tree.treeSpecies.scientificName }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="species-grid">
+          <div class="species-item" *ngIf="tree.treeSpecies.commonName">
+            <div class="species-label">Common Name</div>
+            <div class="species-value">{{ tree.treeSpecies.commonName }}</div>
+          </div>
+          <div class="species-item" *ngIf="tree.treeSpecies.myanmarName">
+            <div class="species-label">Myanmar Name</div>
+            <div class="species-value">{{ tree.treeSpecies.myanmarName }}</div>
+          </div>
+          <div class="species-item" *ngIf="tree.treeSpecies.nativeRegion">
+            <div class="species-label">Native Region</div>
+            <div class="species-value">{{ tree.treeSpecies.nativeRegion }}</div>
+          </div>
+          <div class="species-item" *ngIf="tree.treeSpecies.lifespan">
+            <div class="species-label">Typical Lifespan</div>
+            <div class="species-value">{{ speciesLifespanDisplay(tree) }}</div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- ===== Bottom row: Owner + Location ===== -->
+    <div class="detail-grid bottom-row">
+      <!-- Owner Card -->
+      <mat-card class="detail-card owner-card" *ngIf="tree.owner">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>person</mat-icon>
+          <mat-card-title>Registered By</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="owner-profile">
+            <div class="owner-avatar">
+              <img *ngIf="tree.owner.avatarUrl" [src]="resolveImageUrl(tree.owner.avatarUrl)" alt="" />
+              <span *ngIf="!tree.owner.avatarUrl">{{ tree.owner.fullName.charAt(0) || tree.owner.username.charAt(0) || '?' }}</span>
+            </div>
+            <div class="owner-info">
+              <div class="owner-name">{{ tree.owner.fullName || tree.owner.username }}</div>
+              <div class="owner-email" *ngIf="tree.owner.email">
+                <mat-icon>mail</mat-icon>{{ tree.owner.email }}
+              </div>
+              <div class="owner-meta">
+                <span class="owner-badge">User: {{ tree.owner.username }}</span>
+                <span class="owner-badge" *ngIf="tree.ownerId">ID: {{ tree.ownerId }}</span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Location Card -->
+      <mat-card class="detail-card location-card" *ngIf="tree.latitude != null && tree.longitude != null">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>place</mat-icon>
+          <mat-card-title>Location</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <!-- Static Google Map -->
+          <div class="map-wrapper" *ngIf="hasMap; else noMap">
+            <img
+              class="map-image"
+              [src]="getMapUrl()"
+              [alt]="'Map showing tree location at ' + tree.latitude + ', ' + tree.longitude"
+              loading="lazy"
+            />
+            <a
+              *ngIf="getGoogleMapsLink()"
+              class="map-link"
+              [href]="getGoogleMapsLink()"
+              target="_blank"
+              rel="noopener noreferrer">
+              <mat-icon>open_in_new</mat-icon>
+              <span>Open in Google Maps</span>
+            </a>
+          </div>
+
+          <ng-template #noMap>
+            <div class="location-visual">
+              <div class="map-placeholder">
+                <mat-icon>map</mat-icon>
+                <span>{{ tree.latitude | number: '1.5-5' }}, {{ tree.longitude | number: '1.5-5' }}</span>
+              </div>
+            </div>
+            <a
+              *ngIf="getGoogleMapsLink()"
+              class="map-link plain"
+              [href]="getGoogleMapsLink()"
+              target="_blank"
+              rel="noopener noreferrer">
+              <mat-icon>open_in_new</mat-icon>
+              <span>Open in Google Maps</span>
+            </a>
+          </ng-template>
+
+          <div class="location-meta" *ngIf="tree.location">
+            <mat-icon>location_on</mat-icon>
+            <span>{{ tree.location }}</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- ===== Timeline Card ===== -->
+    <mat-card class="detail-card timeline-card">
+      <mat-card-header>
+        <mat-icon mat-card-avatar>history</mat-icon>
+        <mat-card-title>Tree Timeline</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="timeline">
+          <div class="timeline-line"></div>
+
+          <div class="timeline-item" *ngIf="tree.createdAt">
+            <div class="timeline-dot dot-register">
+              <mat-icon>add_circle</mat-icon>
+            </div>
+            <div class="timeline-content">
+              <div class="timeline-title">Registered</div>
+              <div class="timeline-date">{{ tree.createdAt | date: 'medium' }}</div>
+              <div class="timeline-desc">Tree was added with reg no. {{ tree.registrationNumber }}</div>
+            </div>
+          </div>
+
+          <div class="timeline-item" *ngIf="tree.plantedDate">
+            <div class="timeline-dot dot-planted">
+              <mat-icon>park</mat-icon>
+            </div>
+            <div class="timeline-content">
+              <div class="timeline-title">Planted</div>
+              <div class="timeline-date">{{ tree.plantedDate | date: 'mediumDate' }}</div>
+              <div class="timeline-desc">Tree was planted. Current age: {{ treeAge(tree) }}</div>
+            </div>
+          </div>
+
+          <div class="timeline-item" *ngIf="tree.lastUpdated && tree.lastUpdated !== tree.createdAt">
+            <div class="timeline-dot dot-update">
+              <mat-icon>update</mat-icon>
+            </div>
+            <div class="timeline-content">
+              <div class="timeline-title">Last Updated</div>
+              <div class="timeline-date">{{ tree.lastUpdated | date: 'medium' }}</div>
+              <div class="timeline-desc">Health updated to {{ ('healthStatus.' + toLowerCase(tree.healthStatus)) | translate }}</div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- ===== Growth Photo Timeline ===== -->
+    <mat-card class="detail-card photo-timeline-card" *ngIf="hasProgressPhotos">
+      <mat-card-header>
+        <mat-icon mat-card-avatar>photo_library</mat-icon>
+        <mat-card-title>Growth Timeline</mat-card-title>
+        <mat-card-subtitle>{{ progressPhotos.length }} photo{{ progressPhotos.length > 1 ? 's' : '' }} documenting this tree's journey</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="photo-timeline">
+          <div class="photo-timeline-line"></div>
+
+          <div
+            *ngFor="let photo of progressPhotos; let i = index; let last = last"
+            class="photo-timeline-item"
+          >
+            <div class="photo-timeline-dot" [style.background]="photoDotColor(i, progressPhotos.length)">
+              <mat-icon>photo_camera</mat-icon>
+            </div>
+
+            <div class="photo-timeline-content">
+              <div class="photo-timeline-meta">
+                <span class="photo-timeline-date">{{ photoDateLabel(photo) }}</span>
+                <span class="photo-timeline-context">{{ photo.caption || photoContextLabel(photo) }}</span>
+              </div>
+
+              <div
+                class="photo-timeline-image"
+                (click)="openLightbox(lightboxIndexForPhoto(photo))"
+              >
+                <img [src]="resolveImageUrl(photo.url)" [alt]="photo.originalFileName || 'Tree photo'" loading="lazy" />
+                <div class="photo-timeline-zoom">
+                  <mat-icon>zoom_in</mat-icon>
+                </div>
+              </div>
+
+              <div class="photo-timeline-caption" *ngIf="photo.caption || photo.originalFileName">
+                <mat-icon>image</mat-icon>
+                <span>{{ photo.caption || photo.originalFileName }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- ===== Care Activity Log (read-only) ===== -->
+    <mat-card class="detail-card activity-log-card" *ngIf="hasActivities || loadingActivities">
+      <mat-card-header>
+        <mat-icon mat-card-avatar>assignment_turned_in</mat-icon>
+        <mat-card-title>Care Activity Log</mat-card-title>
+        <mat-card-subtitle>{{ activities.length }} recorded activit{{ activities.length === 1 ? 'y' : 'ies' }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div *ngIf="loadingActivities" class="loading-inline">
+          <mat-spinner diameter="24"></mat-spinner>
+        </div>
+
+        <div *ngIf="!loadingActivities && !hasActivities" class="empty">
+          <mat-icon>assignment_turned_in</mat-icon>
+          <p>No care activities recorded yet.</p>
+        </div>
+
+        <div *ngIf="!loadingActivities && hasActivities" class="activity-list">
+          <div class="activity-row" *ngFor="let act of sortedActivities">
+            <div class="activity-icon" [style.background]="activityColor(act.activityType)">
+              <mat-icon>{{ activityIcon(act.activityType) }}</mat-icon>
+            </div>
+            <div class="activity-body">
+              <div class="activity-header">
+                <span class="activity-type">{{ activityLabel(act.activityType) }}</span>
+                <span class="activity-date">{{ formatActivityDate(act.performedDate) }}</span>
+              </div>
+              <p class="activity-notes" *ngIf="act.notes">{{ act.notes }}</p>
+              <div class="activity-footer" *ngIf="act.performedBy">
+                <span class="activity-performer">
+                  <mat-icon>person_outline</mat-icon>{{ act.performedBy }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+  </ng-container>
+</div>
